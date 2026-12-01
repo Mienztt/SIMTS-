@@ -1,0 +1,296 @@
+<mxfile host="app.diagrams.net" modified="2026-11-21T22:20:00.000Z" agent="SIMTS Generator" version="24.0.0" type="device">
+  <diagram id="class-simts-uml" name="Gambar 4.4 Class Diagram SIMTS">
+    <mxGraphModel dx="1820" dy="1480" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1760" pageHeight="1460" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ==================== TIER 1: PARENT USER ==================== -->
+        <mxCell id="cls_user" value="User (users / tb_user)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#ecfdf5;strokeColor=#145345;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="700" y="25" width="360" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_user_attr" value="+ id_user: int &lt;&lt;PK&gt;&gt;&#xa;+ nama_lengkap: varchar(120)&#xa;+ username: varchar(60)&#xa;+ password: varchar(255)&#xa;+ role: enum('admin','pengajar','orang_tua')&#xa;+ status_aktif: enum('Aktif','Nonaktif')" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;" vertex="1" parent="cls_user">
+          <mxGeometry y="30" width="360" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_user_sep" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#145345;" vertex="1" parent="cls_user">
+          <mxGeometry y="128" width="360" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_user_meth" value="+ login(): boolean&#xa;+ logout(): void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;" vertex="1" parent="cls_user">
+          <mxGeometry y="134" width="360" height="41" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== TIER 2: ADMIN, PENGAJAR, HALAQAH, ORANG_TUA ==================== -->
+        <mxCell id="cls_admin" value="Admin" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1.8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="260" width="310" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_admin_attr" value="+ jabatan_label: varchar(80)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_admin">
+          <mxGeometry y="30" width="310" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_admin_sep" value="" style="line;strokeWidth=1;strokeColor=#0f172a;" vertex="1" parent="cls_admin">
+          <mxGeometry y="62" width="310" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_admin_meth" value="+ kelolaLembaga(): void&#xa;+ kelolaUser(): void&#xa;+ kelolaSantri(): void&#xa;+ kelolaMasterData(): void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_admin">
+          <mxGeometry y="68" width="310" height="77" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls_pengajar" value="Pengajar (pengajar)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1.8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="450" y="260" width="380" height="225" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pengajar_attr" value="+ id_pengajar: int &lt;&lt;PK&gt;&gt;&#xa;+ nama_pengajar: varchar(120)&#xa;+ foto: varchar(255)&#xa;+ spesialisasi: varchar(80)&#xa;+ jumlah_hafalan_juz: int&#xa;+ status: varchar(30)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_pengajar">
+          <mxGeometry y="30" width="380" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pengajar_sep" value="" style="line;strokeWidth=1;strokeColor=#0f172a;" vertex="1" parent="cls_pengajar">
+          <mxGeometry y="130" width="380" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pengajar_meth" value="+ inputPresensi7Sesi(): void&#xa;+ inputSetoran(): void&#xa;+ isiMutabaah(): void&#xa;+ catatPelanggaran(): void&#xa;+ terbitkanRapor(): void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_pengajar">
+          <mxGeometry y="136" width="380" height="89" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls_halaqah" value="Halaqah (halaqah)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1.8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="900" y="260" width="340" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_halaqah_attr" value="+ id: int &lt;&lt;PK&gt;&gt;&#xa;+ pengajar_id: int &lt;&lt;FK&gt;&gt;&#xa;+ nama_halaqah: varchar(100)&#xa;+ ruangan: varchar(60)&#xa;+ target_program: varchar(80)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_halaqah">
+          <mxGeometry y="30" width="340" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_halaqah_sep" value="" style="line;strokeWidth=1;strokeColor=#0f172a;" vertex="1" parent="cls_halaqah">
+          <mxGeometry y="118" width="340" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_halaqah_meth" value="+ kelolaHalaqah(): void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_halaqah">
+          <mxGeometry y="124" width="340" height="34" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls_ortu" value="Orang_Tua" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1.8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1320" y="260" width="340" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ortu_attr" value="+ id_user: int &lt;&lt;PK&gt;&gt;&#xa;+ no_hp: varchar(25)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_ortu">
+          <mxGeometry y="30" width="340" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ortu_sep" value="" style="line;strokeWidth=1;strokeColor=#0f172a;" vertex="1" parent="cls_ortu">
+          <mxGeometry y="74" width="340" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_ortu_meth" value="+ lihatPerkembanganAnak(): void&#xa;+ unduhRaporSemester(): FilePDF" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_ortu">
+          <mxGeometry y="80" width="340" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== TIER 3 & 4: CORE SANTRI & TRANSAKSI ==================== -->
+        <mxCell id="cls_presensi" value="Presensi_Halaqah (presensi_halaqah / tb_absensi)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1.8;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="50" y="540" width="350" height="218" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_presensi_attr" value="+ id_absensi: int &lt;&lt;PK&gt;&gt;&#xa;+ santri_id: int &lt;&lt;FK&gt;&gt;&#xa;+ pengajar_id: int &lt;&lt;FK&gt;&gt;&#xa;+ tanggal: date&#xa;+ sesi_halaqah: varchar(80)&#xa;+ status_kehadiran: enum('Hadir','Sakit','Izin','Alpa')&#xa;+ waktu_hadir: time&#xa;+ keterangan: varchar(120)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_presensi">
+          <mxGeometry y="30" width="350" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_presensi_sep" value="" style="line;strokeWidth=1;strokeColor=#0f172a;" vertex="1" parent="cls_presensi">
+          <mxGeometry y="164" width="350" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_presensi_meth" value="+ simpanPresensi7Sesi(): void&#xa;+ rekapKehadiran(): array" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_presensi">
+          <mxGeometry y="170" width="350" height="48" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls_rapor" value="Rapor_Semester (rapor_semester)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1.8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="795" width="350" height="282" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_rapor_attr" value="+ id: int &lt;&lt;PK&gt;&gt;&#xa;+ santri_id: int &lt;&lt;FK&gt;&gt;&#xa;+ pengajar_id: int &lt;&lt;FK&gt;&gt;&#xa;+ semester: enum('Ganjil','Genap')&#xa;+ tahun_ajaran: varchar(20)&#xa;+ total_hafalan_juz: decimal(4,1)&#xa;+ nilai_tahfidz: decimal(5,2)&#xa;+ nilai_tahsin: decimal(5,2)&#xa;+ nilai_mutabaah: decimal(5,2)&#xa;+ nilai_akhlak: varchar(5)&#xa;+ total_poin_pelanggaran: int&#xa;+ status_publikasi: enum('Draft','Terbit')" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_rapor">
+          <mxGeometry y="30" width="350" height="196" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_rapor_sep" value="" style="line;strokeWidth=1;strokeColor=#0f172a;" vertex="1" parent="cls_rapor">
+          <mxGeometry y="226" width="350" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_rapor_meth" value="+ generateAutoPull(): void&#xa;+ cetakRaporA4(): FilePDF" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_rapor">
+          <mxGeometry y="232" width="350" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls_santri" value="Santri (santri / tb_santri)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#eff6ff;strokeColor=#1e3a8a;strokeWidth=2.2;fontSize=12.5;" vertex="1" parent="1">
+          <mxGeometry x="500" y="540" width="440" height="405" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_santri_attr" value="+ id_santri: int &lt;&lt;PK&gt;&gt;&#xa;+ id_user_orang_tua: int &lt;&lt;FK&gt;&gt;&#xa;+ halaqah_id: int &lt;&lt;FK&gt;&gt;&#xa;+ pengajar_id: int &lt;&lt;FK&gt;&gt;&#xa;+ nama_santri: varchar(120)&#xa;+ foto: varchar(255)&#xa;+ jenis_kelamin: enum('L','P')&#xa;+ usia: int&#xa;+ jenjang: enum('SMP','SMA')&#xa;+ asal_sekolah: varchar(100)&#xa;+ tahun_angkatan: varchar(20)&#xa;+ kategori_halaqah: enum('Tahsin Dasar','Tahfidz Lanjutan')&#xa;+ kelompok_musyrif: varchar(100)&#xa;+ jilid_tahsin: varchar(40)&#xa;+ target_juz: int&#xa;+ total_hafalan_juz: decimal(4,1)&#xa;+ nama_orang_tua: varchar(120)&#xa;+ no_hp_orang_tua: varchar(25)&#xa;+ status_santri: varchar(30)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_santri">
+          <mxGeometry y="30" width="440" height="305" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_santri_sep" value="" style="line;strokeWidth=1;strokeColor=#1e3a8a;" vertex="1" parent="cls_santri">
+          <mxGeometry y="335" width="440" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_santri_meth" value="+ tambahSantri(): void&#xa;+ editBiodata5Step(): void&#xa;+ filterAngkatan(): array" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_santri">
+          <mxGeometry y="341" width="440" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls_tahfidz" value="Setoran_Tahfidz (setoran_tahfidz / tb_setoran)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1.8;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="540" width="340" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_tahfidz_attr" value="+ id_setoran: int &lt;&lt;PK&gt;&gt;&#xa;+ santri_id: int &lt;&lt;FK&gt;&gt;&#xa;+ pengajar_id: int &lt;&lt;FK&gt;&gt;&#xa;+ tanggal: date&#xa;+ jenis_setoran: enum&#xa;+ juz: int&#xa;+ surah_awal: varchar(60)&#xa;+ ayat_awal: int&#xa;+ surah_akhir: varchar(60)&#xa;+ ayat_akhir: int&#xa;+ jumlah_halaman: decimal(4,1)&#xa;+ predikat: varchar(30)&#xa;+ catatan: text" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_tahfidz">
+          <mxGeometry y="30" width="340" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_tahfidz_sep" value="" style="line;strokeWidth=1;strokeColor=#0f172a;" vertex="1" parent="cls_tahfidz">
+          <mxGeometry y="242" width="340" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_tahfidz_meth" value="+ catatZiyadah(): void&#xa;+ catatMurajaah(): void&#xa;+ pilihSurahOtomatis(): json" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_tahfidz">
+          <mxGeometry y="248" width="340" height="62" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls_tasmi" value="Ujian_Tasmi (ujian_tasmi)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#fffbeb;strokeColor=#92400e;strokeWidth=1.8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="540" width="320" height="265" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_tasmi_attr" value="+ id: int &lt;&lt;PK&gt;&gt;&#xa;+ santri_id: int &lt;&lt;FK&gt;&gt;&#xa;+ penguji_id: int &lt;&lt;FK&gt;&gt;&#xa;+ tanggal_ujian: date&#xa;+ jenis_ujian: varchar(50)&#xa;+ juz_diujikan: varchar(50)&#xa;+ halaman_awal: int&#xa;+ halaman_akhir: int&#xa;+ nilai_akhir: decimal(5,2)&#xa;+ predikat: enum&#xa;+ status_lulus: enum('Lulus','Mengulang')" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_tasmi">
+          <mxGeometry y="30" width="320" height="182" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_tasmi_sep" value="" style="line;strokeWidth=1;strokeColor=#92400e;" vertex="1" parent="cls_tasmi">
+          <mxGeometry y="212" width="320" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_tasmi_meth" value="+ hitungNilaiTasmi(): decimal&#xa;+ cetakSyahadah(): void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_tasmi">
+          <mxGeometry y="218" width="320" height="47" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls_set_tahsin" value="Setoran_Tahsin (setoran_tahsin)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1.8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="885" width="340" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_set_tahsin_attr" value="+ id: int &lt;&lt;PK&gt;&gt;&#xa;+ santri_id: int &lt;&lt;FK&gt;&gt;&#xa;+ pengajar_id: int &lt;&lt;FK&gt;&gt;&#xa;+ tanggal: date&#xa;+ metode_jilid: varchar(60)&#xa;+ halaman: varchar(20)&#xa;+ nilai_rata: decimal(5,2)&#xa;+ predikat: enum('Lancar','Kurang','Mengulang')" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_set_tahsin">
+          <mxGeometry y="30" width="340" height="136" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_set_tahsin_sep" value="" style="line;strokeWidth=1;strokeColor=#0f172a;" vertex="1" parent="cls_set_tahsin">
+          <mxGeometry y="166" width="340" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_set_tahsin_meth" value="+ catatSetoranTahsin(): void&#xa;+ autoFillJilidHalaman(): void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_set_tahsin">
+          <mxGeometry y="172" width="340" height="48" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls_uj_tahsin" value="Ujian_Tahsin (ujian_tahsin)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#fffbeb;strokeColor=#92400e;strokeWidth=1.8;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="885" width="320" height="235" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_uj_tahsin_attr" value="+ id: int &lt;&lt;PK&gt;&gt;&#xa;+ santri_id: int &lt;&lt;FK&gt;&gt;&#xa;+ penguji_id: int &lt;&lt;FK&gt;&gt;&#xa;+ tanggal_ujian: date&#xa;+ jilid_asal: varchar(50)&#xa;+ jilid_tujuan: varchar(50)&#xa;+ nilai_rata_rata: decimal(5,2)&#xa;+ keputusan: enum&#xa;+ catatan: text" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_uj_tahsin">
+          <mxGeometry y="30" width="320" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_uj_tahsin_sep" value="" style="line;strokeWidth=1;strokeColor=#92400e;" vertex="1" parent="cls_uj_tahsin">
+          <mxGeometry y="182" width="320" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_uj_tahsin_meth" value="+ hitungNilaiUjian(): decimal&#xa;+ naikJilidOtomatis(): void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_uj_tahsin">
+          <mxGeometry y="188" width="320" height="47" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== TIER 5: MUTABAAH & PELANGGARAN ==================== -->
+        <mxCell id="cls_m_mutabaah" value="Master_Mutabaah (master_mutabaah / tb_master_mutabaah)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1.8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1185" width="350" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_m_mutabaah_attr" value="+ id_item: int &lt;&lt;PK&gt;&gt;&#xa;+ nama_amalan: varchar(120)&#xa;+ kategori: enum&#xa;+ target_harian: varchar(60)&#xa;+ poin_amalan: int&#xa;+ status_aktif: enum('Aktif','Nonaktif')" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_m_mutabaah">
+          <mxGeometry y="30" width="350" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_m_mutabaah_sep" value="" style="line;strokeWidth=1;strokeColor=#0f172a;" vertex="1" parent="cls_m_mutabaah">
+          <mxGeometry y="134" width="350" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_m_mutabaah_meth" value="+ kelola22Amalan(): void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_m_mutabaah">
+          <mxGeometry y="140" width="350" height="35" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls_mutabaah" value="Mutabaah_Santri (mutabaah_santri / tb_mutabaah)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1.8;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="480" y="1185" width="360" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_mutabaah_attr" value="+ id_mutabaah: int &lt;&lt;PK&gt;&gt;&#xa;+ santri_id: int &lt;&lt;FK&gt;&gt;&#xa;+ mutabaah_id: int &lt;&lt;FK&gt;&gt;&#xa;+ tanggal: date&#xa;+ status_pelaksanaan: enum('Ya','Tidak','Uzur')&#xa;+ catatan: varchar(120)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_mutabaah">
+          <mxGeometry y="30" width="360" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_mutabaah_sep" value="" style="line;strokeWidth=1;strokeColor=#0f172a;" vertex="1" parent="cls_mutabaah">
+          <mxGeometry y="134" width="360" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_mutabaah_meth" value="+ isiChecklistHarian(): void&#xa;+ rekapAmalan(): array" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_mutabaah">
+          <mxGeometry y="140" width="360" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls_pelanggaran" value="Pelanggaran_Santri (pelanggaran_santri / tb_pelanggaran)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#fef2f2;strokeColor=#991b1b;strokeWidth=1.8;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="930" y="1185" width="370" height="218" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pelanggaran_attr" value="+ id_pelanggaran: int &lt;&lt;PK&gt;&gt;&#xa;+ santri_id: int &lt;&lt;FK&gt;&gt;&#xa;+ jenis_pelanggaran_id: int &lt;&lt;FK&gt;&gt;&#xa;+ pengajar_id: int &lt;&lt;FK&gt;&gt;&#xa;+ tanggal: date&#xa;+ poin_saat_itu: int&#xa;+ tindakan_sanksi: text&#xa;+ status_penanganan: enum" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_pelanggaran">
+          <mxGeometry y="30" width="370" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pelanggaran_sep" value="" style="line;strokeWidth=1;strokeColor=#991b1b;" vertex="1" parent="cls_pelanggaran">
+          <mxGeometry y="164" width="370" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_pelanggaran_meth" value="+ catatPelanggaran(): void&#xa;+ konversiStatusSanksi(): string" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_pelanggaran">
+          <mxGeometry y="170" width="370" height="48" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cls_j_pelanggaran" value="Jenis_Pelanggaran (jenis_pelanggaran / tb_master_pelanggaran)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#f8fafc;strokeColor=#0f172a;strokeWidth=1.8;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="1185" width="340" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_j_pelanggaran_attr" value="+ id_jenis_pelanggaran: int &lt;&lt;PK&gt;&gt;&#xa;+ nama_pelanggaran: varchar(120)&#xa;+ kategori: enum('Ringan','Sedang','Berat')&#xa;+ poin_default: int&#xa;+ sanksi_default: varchar(120)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_j_pelanggaran">
+          <mxGeometry y="30" width="340" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_j_pelanggaran_sep" value="" style="line;strokeWidth=1;strokeColor=#0f172a;" vertex="1" parent="cls_j_pelanggaran">
+          <mxGeometry y="120" width="340" height="6" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_j_pelanggaran_meth" value="+ kelolaJenisPelanggaran(): void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;fontSize=11;" vertex="1" parent="cls_j_pelanggaran">
+          <mxGeometry y="126" width="340" height="39" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== GENERALIZATION: USER -> ADMIN / PENGAJAR / ORANG_TUA ==================== -->
+        <mxCell id="gen_admin" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;endSize=12;html=1;strokeColor=#145345;strokeWidth=1.8;" edge="1" parent="1" source="cls_admin" target="cls_user">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="205" y="232" /><mxPoint x="880" y="232" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gen_pengajar" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;endSize=12;html=1;strokeColor=#145345;strokeWidth=1.8;" edge="1" parent="1" source="cls_pengajar" target="cls_user">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="640" y="232" /><mxPoint x="880" y="232" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gen_ortu" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;endSize=12;html=1;strokeColor=#145345;strokeWidth=1.8;" edge="1" parent="1" source="cls_ortu" target="cls_user">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1490" y="232" /><mxPoint x="880" y="232" /></Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ==================== ASSOCIATIONS & MULTIPLICITY ==================== -->
+        <mxCell id="rel_pgj_hlq" value="1        membimbing        0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_pengajar" target="cls_halaqah">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_pgj_san" value="1   membina   0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_pengajar" target="cls_santri">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_hlq_san" value="1   menaungi   0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_halaqah" target="cls_santri">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1070" y="505" /><mxPoint x="800" y="505" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_ortu_san" value="1   memantau (1 Akun = 1 Anak)   1" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_ortu" target="cls_santri">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1490" y="518" /><mxPoint x="900" y="518" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_san_pres" value="1   memiliki   0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_santri" target="cls_presensi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_san_rapor" value="1   memiliki   0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_santri" target="cls_rapor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_san_tfz" value="1   menyetorkan   0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_santri" target="cls_tahfidz">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_san_tasmi" value="1   mengikuti   0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#92400e;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_santri" target="cls_tasmi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="975" y="868" /><mxPoint x="1560" y="868" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_san_thsin" value="1   menyetorkan   0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_santri" target="cls_set_tahsin">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="975" y="995" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_san_ujthsin" value="1   mengikuti   0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#92400e;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_santri" target="cls_uj_tahsin">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="975" y="1148" /><mxPoint x="1560" y="1148" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_san_mtb" value="1   mengisi   0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_santri" target="cls_mutabaah">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_mmtb_mtb" value="1   acuan   0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#1e293b;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_m_mutabaah" target="cls_mutabaah">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_san_plg" value="1   tercatat   0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#991b1b;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_santri" target="cls_pelanggaran">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="840" y="1065" /><mxPoint x="1115" y="1065" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_jplg_plg" value="1   penentu poin   0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#991b1b;strokeWidth=1.5;fontSize=10.5;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cls_j_pelanggaran" target="cls_pelanggaran">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

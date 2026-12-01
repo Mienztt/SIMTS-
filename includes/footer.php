@@ -22,7 +22,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
 <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
-<!-- Custom SIMTS App Script -->
-<script src="<?= e(base_url('assets/js/app.js')) ?>"></script>
+<!-- Master Data 114 Surah & Juz Al-Qur'an -->
+<script src="<?= e(base_url('assets/js/quran_data.js')) ?>?v=2.2"></script>
+<!-- Custom SIMS App Script -->
+<script src="<?= e(base_url('assets/js/app.js')) ?>?v=2.2"></script>
 </body>
 </html>

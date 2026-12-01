@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150">
+  <rect width="120" height="150" rx="8" fill="#c81e24"/>
+  <!-- Jilbab Putih -->
+  <path d="M14 150 C14 110 30 96 60 96 C90 96 106 110 106 150 Z" fill="#f1f5f9"/>
+  <path d="M29 66 C29 33 91 33 91 66 C93 96 86 122 60 128 C34 122 27 96 29 66 Z" fill="#ffffff"/>
+  <path d="M34 98 Q60 122 86 98" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+  <!-- Inner Ciput -->
+  <path d="M39 52 Q60 42 81 52" fill="#e2e8f0"/>
+  <!-- Wajah -->
+  <ellipse cx="60" cy="67" rx="20" ry="23" fill="#f5cba7"/>
+  <!-- Mata & Alis -->
+  <circle cx="52" cy="65" r="2.3" fill="#1e293b"/>
+  <circle cx="68" cy="65" r="2.3" fill="#1e293b"/>
+  <path d="M48 60 Q52 57.5 56 60" fill="none" stroke="#334155" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M64 60 Q68 57.5 72 60" fill="none" stroke="#334155" stroke-width="1.7" stroke-linecap="round"/>
+  <!-- Senyum -->
+  <path d="M54 76 Q60 80 66 76" fill="none" stroke="#a15c43" stroke-width="2" stroke-linecap="round"/>
+</svg>

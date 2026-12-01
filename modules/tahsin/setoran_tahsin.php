@@ -1,8 +1,7 @@
 <?php
 /**
  * FILE: modules/tahsin/setoran_tahsin.php
- * Modul Setoran Harian Tahsin / Perbaikan Bacaan Jilid Qurtuba & Tajwid (CRUD + DataTables)
- * Tabel: setoran_tahsin (id, santri_id, pengajar_id, tanggal, metode_jilid, halaman, baris, nilai_makhraj, nilai_mad, nilai_ghunnah, predikat, catatan)
+ * Modul Setoran Harian Tahsin Tilawah (Otomatisasi Jilid & Halaman Lanjutan + Card Besar Gaya SIATA)
  */
 require_once __DIR__ . '/../../config/koneksi.php';
 cek_login();
@@ -15,40 +14,46 @@ $alert_type = 'success';
 
 $daftar_jilid = [
     'Iqra / Pra-Tahsin Dasar',
-    'Qurtuba Jilid 1',
-    'Qurtuba Jilid 2',
-    'Qurtuba Jilid 3',
-    'Qurtuba Jilid 4',
-    'Qurtuba Jilid 5',
-    'Qurtuba Jilid 6',
+    'Qurthuba Jilid 1',
+    'Qurthuba Jilid 2',
+    'Qurthuba Jilid 3',
+    'Qurthuba Jilid 4',
+    'Qurthuba Jilid 5',
+    'Qurthuba Jilid 6',
     'Al-Qur\'an / Gharib',
-    'Al-Qur\'an / Tajwid'
+    'Al-Qur\'an / Tajwid',
 ];
 
-// Proses CRUD Setoran Tahsin
+$daftar_predikat_tahsin = ['Lancar', 'Kurang Lancar', 'Mengulang'];
+
+// Proses CRUD Setoran Tahsin (Simpel: Pilih Predikat Langsung + Catatan)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
     cek_role(['admin', 'pengajar']);
     $aksi = $_POST['aksi'];
 
     if ($aksi === 'tambah' || $aksi === 'edit') {
-        $id            = (int) ($_POST['id'] ?? 0);
-        $santri_id     = (int) ($_POST['santri_id'] ?? 1);
-        $pengajar_id   = (int) ($_POST['pengajar_id'] ?? 1);
-        $tanggal       = $_POST['tanggal'] ?: date('Y-m-d');
-        $metode_jilid  = trim($_POST['metode_jilid'] ?? 'Qurtuba Jilid 1');
-        $halaman       = trim($_POST['halaman'] ?? '1');
-        $baris         = trim($_POST['baris'] ?? '1-15');
-        $nilai_makhraj = (int) ($_POST['nilai_makhraj'] ?? 85);
-        $nilai_mad     = (int) ($_POST['nilai_mad'] ?? 85);
-        $nilai_ghunnah = (int) ($_POST['nilai_ghunnah'] ?? 85);
-        $predikat      = in_array($_POST['predikat'] ?? '', ['Lancar', 'Kurang Lancar', 'Mengulang'], true) ? $_POST['predikat'] : 'Lancar';
-        $catatan       = trim($_POST['catatan'] ?? '');
+        $id           = (int) ($_POST['id'] ?? 0);
+        $santri_id    = (int) ($_POST['santri_id'] ?? 1);
+        $pengajar_id  = (int) ($_POST['pengajar_id'] ?? 1);
+        $tanggal      = !empty($_POST['tanggal']) ? $_POST['tanggal'] : date('Y-m-d');
+        $metode_jilid = trim($_POST['metode_jilid'] ?? 'Qurthuba Jilid 1') ?: 'Qurthuba Jilid 1';
+        $halaman      = trim($_POST['halaman'] ?? '1') ?: '1';
+        $baris        = trim($_POST['baris'] ?? '1-15') ?: '1-15';
+        $predikat     = in_array($_POST['predikat'] ?? '', $daftar_predikat_tahsin, true) ? $_POST['predikat'] : 'Lancar';
+        $catatan      = trim($_POST['catatan'] ?? '');
+
+        // Nilai angka otomatis terisi dari predikat agar database & rapor tetap sinkron
+        $skor_auto = match ($predikat) {
+            'Lancar'        => 90,
+            'Kurang Lancar' => 76,
+            default         => 62,
+        };
 
         if ($aksi === 'tambah') {
             $stmt = mysqli_prepare($conn, "INSERT INTO setoran_tahsin (santri_id, pengajar_id, tanggal, metode_jilid, halaman, baris, nilai_makhraj, nilai_mad, nilai_ghunnah, predikat, catatan) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
-            mysqli_stmt_bind_param($stmt, 'iissssiiiss', $santri_id, $pengajar_id, $tanggal, $metode_jilid, $halaman, $baris, $nilai_makhraj, $nilai_mad, $nilai_ghunnah, $predikat, $catatan);
+            mysqli_stmt_bind_param($stmt, 'iissssiiiss', $santri_id, $pengajar_id, $tanggal, $metode_jilid, $halaman, $baris, $skor_auto, $skor_auto, $skor_auto, $predikat, $catatan);
             if (mysqli_stmt_execute($stmt)) {
-                $alert_msg = 'Setoran tahsin santri berhasil disimpan!';
+                $alert_msg = 'Setoran Tahsin berhasil disimpan!';
             } else {
                 $alert_msg  = 'Gagal menyimpan setoran tahsin: ' . mysqli_error($conn);
                 $alert_type = 'danger';
@@ -56,11 +61,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
             mysqli_stmt_close($stmt);
         } else {
             $stmt = mysqli_prepare($conn, "UPDATE setoran_tahsin SET santri_id=?, pengajar_id=?, tanggal=?, metode_jilid=?, halaman=?, baris=?, nilai_makhraj=?, nilai_mad=?, nilai_ghunnah=?, predikat=?, catatan=? WHERE id=?");
-            mysqli_stmt_bind_param($stmt, 'iissssiiissi', $santri_id, $pengajar_id, $tanggal, $metode_jilid, $halaman, $baris, $nilai_makhraj, $nilai_mad, $nilai_ghunnah, $predikat, $catatan, $id);
+            mysqli_stmt_bind_param($stmt, 'iissssiiissi', $santri_id, $pengajar_id, $tanggal, $metode_jilid, $halaman, $baris, $skor_auto, $skor_auto, $skor_auto, $predikat, $catatan, $id);
             if (mysqli_stmt_execute($stmt)) {
-                $alert_msg = 'Data setoran tahsin berhasil diperbarui!';
+                $alert_msg = 'Data setoran Tahsin berhasil diperbarui!';
             } else {
-                $alert_msg  = 'Gagal mengupdate setoran tahsin: ' . mysqli_error($conn);
+                $alert_msg  = 'Gagal memperbarui setoran tahsin: ' . mysqli_error($conn);
                 $alert_type = 'danger';
             }
             mysqli_stmt_close($stmt);
@@ -71,15 +76,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         mysqli_stmt_bind_param($stmt, 'i', $id);
         mysqli_stmt_execute($stmt);
         mysqli_stmt_close($stmt);
-        $alert_msg = 'Data setoran tahsin berhasil dihapus!';
+        $alert_msg = 'Data setoran Tahsin berhasil dihapus!';
     }
 }
 
-// Ambil Daftar Santri & Pengajar
+// Daftar Santri, Pengajar, Halaqah & Setoran Tahsin Terakhir Tiap Santri
+$where_ortu = ($role === 'orang_tua') ? "AND s.id_user_orang_tua = $user_id" : "";
 $list_santri = [];
-$res_s = mysqli_query($conn, "SELECT id, nis, nama_santri, jilid_tahsin FROM santri WHERE status_santri='Aktif' ORDER BY nama_santri ASC");
+$res_s = mysqli_query($conn, "SELECT id, nama_santri, jilid_tahsin, pengajar_id FROM santri s WHERE status_santri='Aktif' $where_ortu ORDER BY nama_santri ASC");
 while ($r = mysqli_fetch_assoc($res_s)) {
     $list_santri[] = $r;
+}
+
+$last_tahsin_map = [];
+$res_last = mysqli_query($conn, "SELECT st1.santri_id, st1.metode_jilid, st1.halaman, st1.predikat
+                                 FROM setoran_tahsin st1
+                                 INNER JOIN (
+                                     SELECT santri_id, MAX(id) AS max_id
+                                     FROM setoran_tahsin
+                                     GROUP BY santri_id
+                                 ) st2 ON st1.id = st2.max_id");
+if ($res_last) {
+    while ($rl = mysqli_fetch_assoc($res_last)) {
+        $last_tahsin_map[(int) $rl['santri_id']] = [
+            'jilid'    => $rl['metode_jilid'],
+            'halaman'  => $rl['halaman'],
+            'predikat' => $rl['predikat'],
+        ];
+    }
 }
 
 $list_pengajar = [];
@@ -88,12 +112,53 @@ while ($r = mysqli_fetch_assoc($res_p)) {
     $list_pengajar[] = $r;
 }
 
-$where_ortu = ($role === 'orang_tua') ? "WHERE s.id_user_orang_tua = $user_id" : "";
-$sql_tahsin = "SELECT st.*, s.nis, s.nama_santri, p.nama_pengajar
+$list_halaqah = [];
+$res_h = mysqli_query($conn, "SELECT id, nama_halaqah FROM halaqah ORDER BY id ASC");
+while ($rh = mysqli_fetch_assoc($res_h)) {
+    $list_halaqah[] = $rh;
+}
+
+// Hitung Statistik Ringkas Tahsin
+$pred_counts = array_fill_keys($daftar_predikat_tahsin, 0);
+$total_sesi  = 0;
+$res_stat = mysqli_query($conn, "SELECT st.predikat, COUNT(*) AS jml FROM setoran_tahsin st JOIN santri s ON st.santri_id = s.id WHERE 1=1 $where_ortu GROUP BY st.predikat");
+if ($res_stat) {
+    while ($rs = mysqli_fetch_assoc($res_stat)) {
+        $pk = $rs['predikat'];
+        $jm = (int) $rs['jml'];
+        $total_sesi += $jm;
+        if (isset($pred_counts[$pk])) {
+            $pred_counts[$pk] += $jm;
+        }
+    }
+}
+
+// Filter Parameter
+$filter_predikat = trim($_GET['predikat'] ?? '');
+$filter_jilid    = trim($_GET['jilid'] ?? '');
+$filter_halaqah  = (int) ($_GET['halaqah_id'] ?? 0);
+
+$where_parts = ["1=1"];
+if ($role === 'orang_tua') {
+    $where_parts[] = "s.id_user_orang_tua = $user_id";
+}
+if (in_array($filter_predikat, $daftar_predikat_tahsin, true)) {
+    $where_parts[] = "st.predikat = '" . mysqli_real_escape_string($conn, $filter_predikat) . "'";
+}
+if (in_array($filter_jilid, $daftar_jilid, true)) {
+    $where_parts[] = "st.metode_jilid = '" . mysqli_real_escape_string($conn, $filter_jilid) . "'";
+}
+if ($filter_halaqah > 0) {
+    $where_parts[] = "s.halaqah_id = $filter_halaqah";
+}
+$where_sql = 'WHERE ' . implode(' AND ', $where_parts);
+
+$sql_tahsin = "SELECT st.*, s.nama_santri, s.foto, s.jenis_kelamin, h.nama_halaqah, p.nama_pengajar
                FROM setoran_tahsin st
                JOIN santri s ON st.santri_id = s.id
+               LEFT JOIN halaqah h ON s.halaqah_id = h.id
                LEFT JOIN pengajar p ON st.pengajar_id = p.id
-               $where_ortu
+               $where_sql
                ORDER BY st.tanggal DESC, st.id DESC";
 $res_tahsin = mysqli_query($conn, $sql_tahsin);
 
@@ -101,16 +166,27 @@ include __DIR__ . '/../../includes/header.php';
 include __DIR__ . '/../../includes/sidebar.php';
 ?>
 
-<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+<!-- HEADER BAR GAYA SIATA -->
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
     <div>
-        <h4 class="fw-bold mb-0" style="color:#0b2220;"><i class="fa-solid fa-spell-check me-2"></i>Setoran Harian Tahsin Tilawah</h4>
-        <small class="text-muted">Pencatatan evaluasi bacaan jilid Qurtuba, Makharijul Huruf, Mad, dan Ghunnah</small>
+        <h3 class="fw-bold mb-1" style="color:#0b2220;">
+            <i class="fa-solid fa-spell-check me-2" style="color:#236a6e;"></i>Setoran Tahsin Tilawah
+        </h3>
+        <div class="text-muted">Pencatatan harian bacaan Jilid Qurtuba &amp; Al-Qur'an — otomatis menyesuaikan tingkat jilid santri</div>
     </div>
-    <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
-    <button class="btn btn-siata" data-bs-toggle="modal" data-bs-target="#modalTambahTahsin">
-        <i class="fa-solid fa-plus-circle me-1"></i> Input Setoran Tahsin
-    </button>
-    <?php endif; ?>
+    <div class="d-flex flex-wrap gap-2">
+        <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
+        <button type="button" class="btn btn-siata-teal shadow-sm" id="btnOpenNewTahsin">
+            <i class="fa-solid fa-circle-plus me-2"></i>Input Setoran Tahsin
+        </button>
+        <?php endif; ?>
+        <a href="ujian_tahsin.php" class="btn btn-gold-siata shadow-sm">
+            <i class="fa-solid fa-graduation-cap me-2"></i>Ujian Kenaikan Jilid
+        </a>
+        <a href="setoran_tahsin.php" class="btn btn-outline-siata-teal">
+            <i class="fa-solid fa-arrows-rotate me-2"></i>Refresh
+        </a>
+    </div>
 </div>
 
 <?php if ($alert_msg !== ''): ?>
@@ -120,26 +196,133 @@ include __DIR__ . '/../../includes/sidebar.php';
 </div>
 <?php endif; ?>
 
-<div class="card-siata">
-    <div class="card-header-siata">
-        <h5><i class="fa-solid fa-book-open"></i> Riwayat Setoran Tahsin Santri</h5>
+<!-- 4 CARD STATISTIK BESAR & GAGAH -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="siata-kpi-card" style="--kpi-accent:#236a6e;">
+            <div>
+                <div class="siata-kpi-title">Total Sesi Tahsin</div>
+                <div class="siata-kpi-value"><?= $total_sesi ?></div>
+                <div class="siata-kpi-sub">Setoran tahsin tercatat</div>
+            </div>
+            <div class="siata-kpi-icon" style="background:#e6f4f5; color:#236a6e;">
+                <i class="fa-solid fa-book-open"></i>
+            </div>
+        </div>
     </div>
-    <div class="p-3 table-responsive">
-        <table class="table table-hover table-striped table-siata datatable-siata align-middle w-100">
+    <div class="col-md-6 col-xl-3">
+        <div class="siata-kpi-card" style="--kpi-accent:#16a34a;">
+            <div>
+                <div class="siata-kpi-title">Bacaan Lancar</div>
+                <div class="siata-kpi-value text-success"><?= (int) $pred_counts['Lancar'] ?></div>
+                <div class="siata-kpi-sub">Siap lanjut halaman baru</div>
+            </div>
+            <div class="siata-kpi-icon" style="background:#dcfce7; color:#16a34a;">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="siata-kpi-card" style="--kpi-accent:#d97706;">
+            <div>
+                <div class="siata-kpi-title">Kurang Lancar</div>
+                <div class="siata-kpi-value" style="color:#d97706;"><?= (int) $pred_counts['Kurang Lancar'] ?></div>
+                <div class="siata-kpi-sub">Perlu pemantapan makhraj</div>
+            </div>
+            <div class="siata-kpi-icon" style="background:#fef3c7; color:#d97706;">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="siata-kpi-card" style="--kpi-accent:#dc2626;">
+            <div>
+                <div class="siata-kpi-title">Wajib Mengulang</div>
+                <div class="siata-kpi-value text-danger"><?= (int) $pred_counts['Mengulang'] ?></div>
+                <div class="siata-kpi-sub">Ulang halaman yang sama</div>
+            </div>
+            <div class="siata-kpi-icon" style="background:#fee2e2; color:#dc2626;">
+                <i class="fa-solid fa-rotate-right"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CARD FILTER LEGA -->
+<div class="card-siata p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-3 border-bottom">
+        <div class="status-pill-bar">
+            <a href="setoran_tahsin.php" class="status-pill-link <?= $filter_predikat === '' ? 'active' : '' ?>">
+                Semua <span class="badge bg-secondary rounded-pill"><?= $total_sesi ?></span>
+            </a>
+            <?php
+            $p_badges = [
+                'Lancar'        => 'bg-success',
+                'Kurang Lancar' => 'bg-warning text-dark',
+                'Mengulang'     => 'bg-danger',
+            ];
+            foreach ($daftar_predikat_tahsin as $pr):
+            ?>
+            <a href="setoran_tahsin.php?predikat=<?= urlencode($pr) ?>"
+               class="status-pill-link <?= $filter_predikat === $pr ? 'active' : '' ?>">
+                <?= e($pr) ?>
+                <span class="badge <?= $p_badges[$pr] ?> rounded-pill"><?= (int) ($pred_counts[$pr] ?? 0) ?></span>
+            </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+
+    <form method="GET" action="setoran_tahsin.php" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label mb-1">Kelompok Halaqah</label>
+            <select name="halaqah_id" class="form-select">
+                <option value="0">-- Semua Kelompok Halaqah --</option>
+                <?php foreach ($list_halaqah as $hlq): ?>
+                    <option value="<?= (int) $hlq['id'] ?>" <?= ($filter_halaqah === (int) $hlq['id']) ? 'selected' : '' ?>>
+                        <?= e($hlq['nama_halaqah']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label mb-1">Tingkat / Jilid Tahsin</label>
+            <select name="jilid" class="form-select">
+                <option value="">-- Semua Jilid --</option>
+                <?php foreach ($daftar_jilid as $jld): ?>
+                    <option value="<?= e($jld) ?>" <?= ($filter_jilid === $jld) ? 'selected' : '' ?>><?= e($jld) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label mb-1">Predikat</label>
+            <select name="predikat" class="form-select">
+                <option value="">-- Semua --</option>
+                <?php foreach ($daftar_predikat_tahsin as $pr): ?>
+                    <option value="<?= e($pr) ?>" <?= ($filter_predikat === $pr) ? 'selected' : '' ?>><?= e($pr) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-siata-teal w-100"><i class="fa-solid fa-filter me-1"></i> Filter</button>
+            <a href="setoran_tahsin.php" class="btn btn-outline-secondary" title="Reset"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- TABEL BERSIH & LEGA (7 KOLOM FOKUS TAHSIN) -->
+<div class="card-siata">
+    <div class="p-4 table-responsive">
+        <table class="table table-hover table-striped table-siata-teal datatable-export align-middle w-100">
             <thead>
                 <tr>
-                    <th>No</th>
+                    <th style="width: 55px;" class="text-center">No</th>
                     <th>Tanggal</th>
                     <th>Nama Santri</th>
-                    <th>Metode / Jilid</th>
-                    <th>Hal &amp; Baris</th>
-                    <th class="text-center">Makhraj</th>
-                    <th class="text-center">Mad</th>
-                    <th class="text-center">Ghunnah</th>
+                    <th>Tingkat / Metode Jilid</th>
+                    <th>Halaman &amp; Baris</th>
                     <th>Predikat</th>
-                    <th>Catatan</th>
                     <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
-                    <th class="text-center">Aksi</th>
+                    <th class="text-center" style="width: 115px;">Action</th>
                     <?php endif; ?>
                 </tr>
             </thead>
@@ -149,36 +332,50 @@ include __DIR__ . '/../../includes/sidebar.php';
                     $badge_pr = match ($row['predikat']) {
                         'Lancar'        => 'bg-success',
                         'Kurang Lancar' => 'bg-warning text-dark',
-                        default         => 'bg-danger'
+                        default         => 'bg-danger',
                     };
+                    $foto_url = foto_santri_url($row['foto'] ?? null, $row['jenis_kelamin'] ?? 'L');
+                    $tgl_fmt  = !empty($row['tanggal']) ? date('d-m-Y', strtotime($row['tanggal'])) : '-';
                 ?>
                 <tr>
-                    <td><?= $no++ ?></td>
-                    <td><?= e($row['tanggal']) ?></td>
+                    <td class="text-center fw-bold"><?= $no++ ?></td>
+                    <td class="fw-semibold text-nowrap"><?= e($tgl_fmt) ?></td>
                     <td>
-                        <div class="fw-bold text-dark"><?= e($row['nama_santri']) ?></div>
-                        <small class="text-muted">Pengajar: <?= e($row['nama_pengajar'] ?? '-') ?></small>
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="<?= e($foto_url) ?>" alt="Foto" class="santri-photo-thumb">
+                            <div>
+                                <div class="fw-bold text-uppercase" style="color:#1e293b; font-size:1rem;"><?= e($row['nama_santri']) ?></div>
+                                <small class="text-muted"><i class="fa-solid fa-user-tie me-1"></i><?= e($row['nama_pengajar'] ?? '-') ?></small>
+                            </div>
+                        </div>
                     </td>
-                    <td><span class="badge bg-info text-dark"><?= e($row['metode_jilid']) ?></span></td>
-                    <td>Hal. <strong><?= e($row['halaman']) ?></strong> (Baris <?= e($row['baris']) ?>)</td>
-                    <td class="text-center fw-semibold"><?= (int) $row['nilai_makhraj'] ?></td>
-                    <td class="text-center fw-semibold"><?= (int) $row['nilai_mad'] ?></td>
-                    <td class="text-center fw-semibold"><?= (int) $row['nilai_ghunnah'] ?></td>
-                    <td><span class="badge <?= $badge_pr ?>"><?= e($row['predikat']) ?></span></td>
-                    <td><small class="text-muted"><?= e($row['catatan'] ?: '-') ?></small></td>
+                    <td>
+                        <span class="badge bg-info text-dark px-3 py-2"><?= e($row['metode_jilid']) ?></span>
+                        <?php if (!empty($row['catatan'])): ?>
+                            <small class="text-muted d-block mt-1"><i class="fa-regular fa-comment-dots me-1"></i><?= e($row['catatan']) ?></small>
+                        <?php endif; ?>
+                    </td>
+                    <td>
+                        <div class="fw-bold" style="color:#236a6e; font-size:1.02rem;">Halaman <?= e($row['halaman']) ?></div>
+                        <small class="text-muted">Baris: <?= e($row['baris'] ?: '1-15') ?></small>
+                    </td>
+                    <td><span class="badge <?= $badge_pr ?> px-3 py-2"><?= e($row['predikat']) ?></span></td>
                     <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
                     <td class="text-center text-nowrap">
-                        <button type="button" class="btn btn-warning btn-sm text-white btn-edit-tahsin"
-                                data-tahsin='<?= e(json_encode($row)) ?>'
-                                data-bs-toggle="modal" data-bs-target="#modalEditTahsin">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button type="button" class="btn btn-danger btn-sm btn-hapus-tahsin"
-                                data-id="<?= (int) $row['id'] ?>"
-                                data-nama="<?= e($row['nama_santri']) ?>"
-                                data-bs-toggle="modal" data-bs-target="#modalHapusTahsin">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+                        <div class="d-inline-flex gap-2">
+                            <button type="button" class="btn-circle-action btn-act-edit btn-edit-tahsin"
+                                    data-tahsin='<?= e(json_encode($row)) ?>'
+                                    title="Edit Setoran Tahsin">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" class="btn-circle-action btn-act-delete btn-hapus-tahsin"
+                                    data-id="<?= (int) $row['id'] ?>"
+                                    data-nama="<?= e($row['nama_santri']) ?>"
+                                    data-bs-toggle="modal" data-bs-target="#modalHapusTahsin"
+                                    title="Hapus Setoran Tahsin">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
                     </td>
                     <?php endif; ?>
                 </tr>
@@ -188,187 +385,133 @@ include __DIR__ . '/../../includes/sidebar.php';
     </div>
 </div>
 
-<!-- Modal Tambah Setoran Tahsin -->
-<div class="modal fade" id="modalTambahTahsin" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
-            <form method="POST" action="setoran_tahsin.php">
-                <input type="hidden" name="aksi" value="tambah">
-                <div class="modal-header modal-header-siata">
-                    <h5 class="modal-title"><i class="fa-solid fa-spell-check me-2"></i>Input Setoran Tahsin Harian</h5>
+<!-- MODAL BESAR & LEGA: OTOMATIS JILID & HALAMAN LANJUTAN SANTRI -->
+<div class="modal fade" id="modalFormTahsin" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl modal-siata-wide modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+            <form method="POST" action="setoran_tahsin.php" id="formTahsin">
+                <input type="hidden" name="aksi" id="ts_aksi" value="tambah">
+                <input type="hidden" name="id" id="ts_id" value="0">
+
+                <div class="modal-header modal-header-siata-teal">
+                    <h5 class="modal-title" id="tsModalTitle">
+                        <i class="fa-solid fa-circle-plus me-2"></i>Input Setoran Tahsin Harian
+                    </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
+
                 <div class="modal-body p-4">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Nama Santri</label>
-                            <select name="santri_id" class="form-select" required>
-                                <?php foreach ($list_santri as $s): ?>
-                                    <option value="<?= (int) $s['id'] ?>"><?= e($s['nis'] . ' - ' . $s['nama_santri'] . ' (' . $s['jilid_tahsin'] . ')') ?></option>
-                                <?php endforeach; ?>
-                            </select>
+                    <div class="row g-4">
+                        <!-- Card Kiri: Santri, Pengajar & Predikat -->
+                        <div class="col-lg-5">
+                            <div class="siata-wizard-box">
+                                <div class="siata-wizard-box-header">
+                                    <i class="fa-solid fa-user-graduate me-2" style="color:#236a6e;"></i>1. Santri &amp; Evaluasi Bacaan
+                                </div>
+                                <div class="siata-wizard-box-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Nama Santri <span class="text-danger">*</span></label>
+                                        <select name="santri_id" id="ts_santri" class="form-select" required>
+                                            <?php foreach ($list_santri as $s): ?>
+                                                <option value="<?= (int) $s['id'] ?>"
+                                                        data-pengajar="<?= (int) $s['pengajar_id'] ?>"
+                                                        data-jilid="<?= e($s['jilid_tahsin']) ?>">
+                                                    #<?= (int) $s['id'] ?> — <?= e($s['nama_santri']) ?> (<?= e($s['jilid_tahsin']) ?>)
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <small class="text-success fw-medium d-block mt-1" id="ts_last_info"></small>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Pengajar / Musyrif Tahsin</label>
+                                        <select name="pengajar_id" id="ts_pengajar" class="form-select" required>
+                                            <?php foreach ($list_pengajar as $p): ?>
+                                                <option value="<?= (int) $p['id'] ?>"><?= e($p['nama_pengajar']) ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Tanggal Setoran</label>
+                                        <input type="date" name="tanggal" id="ts_tanggal" class="form-control" value="<?= date('Y-m-d') ?>" required>
+                                    </div>
+                                    <div>
+                                        <label class="form-label">Predikat Bacaan Tahsin</label>
+                                        <select name="predikat" id="ts_predikat" class="form-select fw-semibold">
+                                            <option value="Lancar">Lancar (Makhraj, Mad &amp; Ghunnah Tepat)</option>
+                                            <option value="Kurang Lancar">Kurang Lancar (Perlu Pemantapan)</option>
+                                            <option value="Mengulang">Mengulang (Wajib Ulang Halaman)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Pengajar Tahsin</label>
-                            <select name="pengajar_id" class="form-select" required>
-                                <?php foreach ($list_pengajar as $p): ?>
-                                    <option value="<?= (int) $p['id'] ?>"><?= e($p['nama_pengajar']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small fw-semibold">Tanggal Setoran</label>
-                            <input type="date" name="tanggal" class="form-control" value="<?= date('Y-m-d') ?>" required>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small fw-semibold">Metode / Jilid</label>
-                            <select name="metode_jilid" class="form-select" required>
-                                <?php foreach ($daftar_jilid as $jl): ?>
-                                    <option value="<?= e($jl) ?>"><?= e($jl) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label small fw-semibold">Halaman</label>
-                            <input type="text" name="halaman" class="form-control" value="15" required>
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label small fw-semibold">Baris</label>
-                            <input type="text" name="baris" class="form-control" value="1-15" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small fw-semibold">Nilai Makhraj</label>
-                            <input type="number" name="nilai_makhraj" class="form-control" value="88" min="0" max="100" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small fw-semibold">Nilai Mad</label>
-                            <input type="number" name="nilai_mad" class="form-control" value="86" min="0" max="100" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small fw-semibold">Nilai Ghunnah</label>
-                            <input type="number" name="nilai_ghunnah" class="form-control" value="87" min="0" max="100" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small fw-semibold">Predikat</label>
-                            <select name="predikat" class="form-select">
-                                <option value="Lancar">Lancar</option>
-                                <option value="Kurang Lancar">Kurang Lancar</option>
-                                <option value="Mengulang">Mengulang</option>
-                            </select>
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small fw-semibold">Catatan Pengajar</label>
-                            <textarea name="catatan" class="form-control" rows="2" placeholder="Perkuat dengung ikhfa..."></textarea>
+
+                        <!-- Card Kanan: Jilid Otomatis, Halaman & Baris -->
+                        <div class="col-lg-7">
+                            <div class="siata-wizard-box">
+                                <div class="siata-wizard-box-header">
+                                    <i class="fa-solid fa-book-open me-2" style="color:#236a6e;"></i>2. Materi Jilid, Halaman &amp; Catatan
+                                </div>
+                                <div class="siata-wizard-box-body">
+                                    <div class="quran-live-banner mb-4" id="ts_preview_banner">
+                                        <i class="fa-solid fa-spell-check me-2"></i>Materi Tahsin Santri
+                                    </div>
+
+                                    <div class="row g-3">
+                                        <div class="col-md-12">
+                                            <label class="form-label">Metode / Tingkat Jilid (Otomatis dari Data Santri)</label>
+                                            <select name="metode_jilid" id="ts_jilid" class="form-select fw-bold" required>
+                                                <?php foreach ($daftar_jilid as $j): ?>
+                                                    <option value="<?= e($j) ?>"><?= e($j) ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Halaman / Surah <span class="text-danger">*</span></label>
+                                            <input type="text" name="halaman" id="ts_halaman" class="form-control fw-semibold" value="1" placeholder="Contoh: 18 atau Hal 582" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Rentang Baris / Ayat</label>
+                                            <input type="text" name="baris" id="ts_baris" class="form-control" value="1-15" placeholder="Contoh: 1-15" required>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label">Catatan Perbaikan Makhraj / Tajwid <span class="text-muted fw-normal">(Opsional)</span></label>
+                                            <textarea name="catatan" id="ts_catatan" class="form-control" rows="3" placeholder="Contoh: Perhatikan dengung ikhfa dan makhraj huruf 'ain..."></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-siata">Simpan Setoran Tahsin</button>
+
+                <div class="modal-footer bg-white border-top px-4 py-3">
+                    <button type="button" class="btn btn-outline-siata-teal" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-siata-teal"><i class="fa-solid fa-check me-2"></i>Simpan Setoran Tahsin</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Modal Edit Tahsin -->
-<div class="modal fade" id="modalEditTahsin" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
-            <form method="POST" action="setoran_tahsin.php">
-                <input type="hidden" name="aksi" value="edit">
-                <input type="hidden" name="id" id="eth_id">
-                <div class="modal-header modal-header-siata">
-                    <h5 class="modal-title"><i class="fa-solid fa-pen me-2"></i>Edit Setoran Tahsin</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Nama Santri</label>
-                            <select name="santri_id" id="eth_santri" class="form-select" required>
-                                <?php foreach ($list_santri as $s): ?>
-                                    <option value="<?= (int) $s['id'] ?>"><?= e($s['nis'] . ' - ' . $s['nama_santri']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Pengajar Tahsin</label>
-                            <select name="pengajar_id" id="eth_pengajar" class="form-select" required>
-                                <?php foreach ($list_pengajar as $p): ?>
-                                    <option value="<?= (int) $p['id'] ?>"><?= e($p['nama_pengajar']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small fw-semibold">Tanggal Setoran</label>
-                            <input type="date" name="tanggal" id="eth_tgl" class="form-control" required>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label small fw-semibold">Metode / Jilid</label>
-                            <input type="text" name="metode_jilid" id="eth_jilid" class="form-control" required>
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label small fw-semibold">Halaman</label>
-                            <input type="text" name="halaman" id="eth_hal" class="form-control" required>
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label small fw-semibold">Baris</label>
-                            <input type="text" name="baris" id="eth_baris" class="form-control" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small fw-semibold">Nilai Makhraj</label>
-                            <input type="number" name="nilai_makhraj" id="eth_makhraj" class="form-control" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small fw-semibold">Nilai Mad</label>
-                            <input type="number" name="nilai_mad" id="eth_mad" class="form-control" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small fw-semibold">Nilai Ghunnah</label>
-                            <input type="number" name="nilai_ghunnah" id="eth_ghunnah" class="form-control" required>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label small fw-semibold">Predikat</label>
-                            <select name="predikat" id="eth_predikat" class="form-select">
-                                <option value="Lancar">Lancar</option>
-                                <option value="Kurang Lancar">Kurang Lancar</option>
-                                <option value="Mengulang">Mengulang</option>
-                            </select>
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label small fw-semibold">Catatan Pengajar</label>
-                            <textarea name="catatan" id="eth_catatan" class="form-control" rows="2"></textarea>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-siata">Simpan Perubahan</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- Modal Hapus Tahsin -->
+<!-- MODAL HAPUS SETORAN TAHSIN -->
 <div class="modal fade" id="modalHapusTahsin" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-sm">
         <div class="modal-content border-0 shadow">
             <form method="POST" action="setoran_tahsin.php">
                 <input type="hidden" name="aksi" value="hapus">
-                <input type="hidden" name="id" id="hth_id">
+                <input type="hidden" name="id" id="hts_id">
                 <div class="modal-header bg-danger text-white">
-                    <h6 class="modal-title">Hapus Setoran Tahsin</h6>
+                    <h6 class="modal-title"><i class="fa-solid fa-trash me-2"></i>Hapus Setoran</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body text-center p-4">
-                    <p class="mb-1">Hapus data setoran tahsin:</p>
-                    <h6 class="fw-bold text-danger" id="hth_nama"></h6>
+                    <p class="mb-1">Hapus data setoran Tahsin santri:</p>
+                    <h6 class="fw-bold text-danger" id="hts_nama"></h6>
                 </div>
                 <div class="modal-footer bg-light justify-content-center">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-danger btn-sm">Ya, Hapus</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger">Ya, Hapus</button>
                 </div>
             </form>
         </div>
@@ -377,28 +520,99 @@ include __DIR__ . '/../../includes/sidebar.php';
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const lastTahsinMap = <?= json_encode($last_tahsin_map) ?>;
+    const modalEl = document.getElementById('modalFormTahsin');
+    const modalTs = modalEl ? new bootstrap.Modal(modalEl) : null;
+    const formTs  = document.getElementById('formTahsin');
+
+    const selSantri   = document.getElementById('ts_santri');
+    const selPengajar = document.getElementById('ts_pengajar');
+    const selJilid    = document.getElementById('ts_jilid');
+    const inpHalaman  = document.getElementById('ts_halaman');
+    const inpBaris    = document.getElementById('ts_baris');
+    const previewEl   = document.getElementById('ts_preview_banner');
+    const lastInfoEl  = document.getElementById('ts_last_info');
+
+    function updateTahsinPreview() {
+        if (!previewEl) return;
+        previewEl.innerHTML =
+            '<i class="fa-solid fa-spell-check me-2"></i>' +
+            'Tingkat: <strong>' + (selJilid.value || '-') + '</strong> &bull; ' +
+            'Halaman <strong>' + (inpHalaman.value || '1') + '</strong> (Baris <strong>' + (inpBaris.value || '1-15') + '</strong>)';
+    }
+
+    function autoFillFromSantri() {
+        if (!selSantri) return;
+        const sid = selSantri.value;
+        const opt = selSantri.options[selSantri.selectedIndex];
+        if (opt && opt.dataset.pengajar && selPengajar) {
+            selPengajar.value = opt.dataset.pengajar;
+        }
+
+        if (document.getElementById('ts_aksi').value === 'tambah') {
+            const jilidSantri = opt ? opt.dataset.jilid : '';
+            if (jilidSantri) selJilid.value = jilidSantri;
+
+            const last = lastTahsinMap[sid];
+            if (last) {
+                if (last.jilid) selJilid.value = last.jilid;
+                const halNum = parseInt(last.halaman, 10);
+                if (!isNaN(halNum)) {
+                    inpHalaman.value = (last.predikat === 'Lancar') ? (halNum + 1) : halNum;
+                } else {
+                    inpHalaman.value = last.halaman || '1';
+                }
+                lastInfoEl.innerHTML = '<i class="fa-solid fa-clock-rotate-left me-1"></i>Terakhir: ' + last.jilid + ' Hal. ' + last.halaman + ' (' + last.predikat + ')';
+            } else {
+                inpHalaman.value = '1';
+                lastInfoEl.textContent = '';
+            }
+        }
+        updateTahsinPreview();
+    }
+
+    if (selSantri) selSantri.addEventListener('change', autoFillFromSantri);
+    [selJilid, inpHalaman, inpBaris].forEach(function (el) {
+        if (el) el.addEventListener('input', updateTahsinPreview);
+        if (el) el.addEventListener('change', updateTahsinPreview);
+    });
+
+    const btnNew = document.getElementById('btnOpenNewTahsin');
+    if (btnNew && modalTs) {
+        btnNew.addEventListener('click', function () {
+            formTs.reset();
+            document.getElementById('ts_aksi').value = 'tambah';
+            document.getElementById('ts_id').value   = '0';
+            document.getElementById('tsModalTitle').innerHTML = '<i class="fa-solid fa-circle-plus me-2"></i>Input Setoran Tahsin Harian';
+            autoFillFromSantri();
+            modalTs.show();
+        });
+    }
+
     document.querySelectorAll('.btn-edit-tahsin').forEach(function (btn) {
         btn.addEventListener('click', function () {
             const d = JSON.parse(this.getAttribute('data-tahsin'));
-            document.getElementById('eth_id').value = d.id;
-            document.getElementById('eth_santri').value = d.santri_id;
-            document.getElementById('eth_pengajar').value = d.pengajar_id;
-            document.getElementById('eth_tgl').value = d.tanggal;
-            document.getElementById('eth_jilid').value = d.metode_jilid;
-            document.getElementById('eth_hal').value = d.halaman;
-            document.getElementById('eth_baris').value = d.baris;
-            document.getElementById('eth_makhraj').value = d.nilai_makhraj;
-            document.getElementById('eth_mad').value = d.nilai_mad;
-            document.getElementById('eth_ghunnah').value = d.nilai_ghunnah;
-            document.getElementById('eth_predikat').value = d.predikat;
-            document.getElementById('eth_catatan').value = d.catatan || '';
+            document.getElementById('ts_aksi').value     = 'edit';
+            document.getElementById('ts_id').value       = d.id;
+            document.getElementById('tsModalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square me-2"></i>Edit Setoran Tahsin';
+            document.getElementById('ts_santri').value   = d.santri_id;
+            document.getElementById('ts_pengajar').value = d.pengajar_id;
+            document.getElementById('ts_tanggal').value  = d.tanggal;
+            document.getElementById('ts_jilid').value    = d.metode_jilid;
+            document.getElementById('ts_halaman').value  = d.halaman;
+            document.getElementById('ts_baris').value    = d.baris || '1-15';
+            document.getElementById('ts_predikat').value = d.predikat || 'Lancar';
+            document.getElementById('ts_catatan').value  = d.catatan || '';
+            lastInfoEl.textContent = '';
+            updateTahsinPreview();
+            modalTs.show();
         });
     });
 
     document.querySelectorAll('.btn-hapus-tahsin').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            document.getElementById('hth_id').value = this.getAttribute('data-id');
-            document.getElementById('hth_nama').textContent = this.getAttribute('data-nama');
+            document.getElementById('hts_id').value = this.getAttribute('data-id');
+            document.getElementById('hts_nama').textContent = this.getAttribute('data-nama');
         });
     });
 });

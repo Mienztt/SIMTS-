@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150">
+  <rect width="120" height="150" rx="8" fill="#1f5c5e"/>
+  <!-- Khimar / Jilbab Syar'i Krem Lembut -->
+  <path d="M12 150 C12 108 28 94 60 94 C92 94 108 108 108 150 Z" fill="#f1f5f9"/>
+  <path d="M27 66 C27 31 93 31 93 66 C95 98 88 126 60 134 C32 126 25 98 27 66 Z" fill="#f8fafc"/>
+  <path d="M32 100 Q60 126 88 100" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+  <!-- Ciput -->
+  <path d="M39 51 Q60 41 81 51" fill="#e2e8f0"/>
+  <!-- Wajah -->
+  <ellipse cx="60" cy="66" rx="20" ry="23" fill="#f5cba7"/>
+  <!-- Mata & Alis -->
+  <circle cx="52" cy="64" r="2.3" fill="#1e293b"/>
+  <circle cx="68" cy="64" r="2.3" fill="#1e293b"/>
+  <path d="M48 59 Q52 56.5 56 59" fill="none" stroke="#334155" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M64 59 Q68 56.5 72 59" fill="none" stroke="#334155" stroke-width="1.7" stroke-linecap="round"/>
+  <!-- Senyum -->
+  <path d="M54 75 Q60 79 66 75" fill="none" stroke="#a15c43" stroke-width="2" stroke-linecap="round"/>
+</svg>

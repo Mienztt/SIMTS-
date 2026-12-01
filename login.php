@@ -1,7 +1,7 @@
 <?php
 /**
  * FILE: login.php
- * Halaman Login SIMTS - Rumah Qur'an Qurtuba (100% Desain Visual SIATA)
+ * Halaman Login SIMS (Sistem Informasi Manajemen Santri) - Rumah Qur'an Qurthuba
  */
 require_once __DIR__ . '/config/koneksi.php';
 
@@ -11,7 +11,7 @@ if (isset($_SESSION['login_simts']) && $_SESSION['login_simts'] === true) {
     exit;
 }
 
-$error_msg = '';
+$error_msg   = '';
 $success_msg = '';
 
 if (isset($_GET['pesan'])) {
@@ -39,7 +39,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($user['status_aktif'] !== 'Aktif') {
                 $error_msg = 'Akun Anda sedang dinonaktifkan. Hubungi Admin Lembaga.';
             } else {
-                // Validasi password mendukung bcrypt, plaintext, MD5, atau akun demo default
                 $stored = $user['password'];
                 $default_demo_pass = $user['username'] . '123';
                 $is_valid = password_verify($password, $stored)
@@ -77,50 +76,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - SIMTS Rumah Qur'an Qurtuba</title>
+    <title>Login - SIMS Rumah Qur'an Qurthuba</title>
+    <link rel="icon" type="image/png" href="<?= e(logo_lembaga_url()) ?>">
     <!-- Bootstrap 5.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- FontAwesome 6 -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
-    <!-- Google Fonts: Montserrat, Poppins, & Great Vibes (Kursif Emas) -->
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Plus Jakarta Sans, Barlow Condensed & Reenie Beanie / Dancing Script (Identik SIATA) -->
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Reenie+Beanie&display=swap" rel="stylesheet">
     <style>
         :root {
-            --siata-teal-bg: #225b64;
-            --siata-teal-dark: #19464d;
-            --siata-teal-btn: #24636c;
-            --siata-teal-btn-hover: #1b4e56;
-            --siata-gold: #c5a880;
-            --siata-gold-light: #dfd3c3;
+            --siata-teal: #256169;
+            --siata-teal-dark: #1d4e55;
+            --siata-teal-btn: #2d6c74;
+            --siata-teal-btn-hover: #21545b;
+            --siata-gold: #c9b28a;
         }
 
         * {
             box-sizing: border-box;
         }
 
-        body, html {
+        html, body {
             height: 100%;
             margin: 0;
-            font-family: 'Poppins', sans-serif;
-            background-color: var(--siata-teal-bg);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--siata-teal);
             color: #ffffff;
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .login-wrapper {
-            position: relative;
-            min-height: 100vh;
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 30px 20px;
-            z-index: 1;
-            overflow: hidden;
-        }
-
-        /* Ornamen Bentuk Melengkung Abstrak Bergaris Tepi Emas/Krem (#c5a880) */
-        .bg-ornament-svg {
+        /* Background Geometris Melengkung Bergaris Emas dengan Drop Shadow 3D (Identik SIATA) */
+        .siata-bg-art {
             position: fixed;
             inset: 0;
             width: 100%;
@@ -129,110 +117,127 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             pointer-events: none;
         }
 
-        .ornament-circle-top {
-            position: fixed;
-            top: -120px;
-            left: -120px;
-            width: 420px;
-            height: 420px;
-            border-radius: 50%;
-            background: rgba(18, 52, 58, 0.45);
-            border: 2.5px solid var(--siata-gold);
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .ornament-curve-bottom {
-            position: fixed;
-            bottom: -160px;
-            right: -100px;
-            width: 520px;
-            height: 520px;
-            border-radius: 55% 45% 60% 40% / 50% 60% 40% 50%;
-            background: rgba(16, 47, 52, 0.5);
-            border: 2.5px solid var(--siata-gold);
-            z-index: 0;
-            pointer-events: none;
+        .login-wrapper {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 28px;
         }
 
         .login-container {
-            position: relative;
-            z-index: 2;
             width: 100%;
-            max-width: 1080px;
+            max-width: 1180px;
         }
 
-        /* Sisi Kiri Branding */
+        /* ====================================================================
+           SISI KIRI: WORDMARK BESAR SIMS + SUBTITLE 1 BARIS (BERSIH)
+           ==================================================================== */
         .brand-section {
-            padding-right: 30px;
-        }
-
-        .brand-title {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 5.2rem;
-            font-weight: 900;
-            letter-spacing: 3px;
-            line-height: 1;
-            color: #ffffff;
-            margin-bottom: 10px;
-            text-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
-        }
-
-        .brand-subtitle-wrap {
             display: flex;
             flex-direction: column;
-            gap: 2px;
+            align-items: center;
+            justify-content: center;
+            padding-right: 24px;
         }
 
-        .brand-all-in-one {
-            font-family: 'Great Vibes', cursive;
-            font-size: 2.35rem;
+        .brand-wordmark-lg {
+            width: 100%;
+            max-width: 465px;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 6px 18px rgba(10, 32, 36, 0.22));
+        }
+
+        .brand-subline {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .brand-cursive {
+            font-family: 'Reenie Beanie', cursive;
+            font-size: 3.15rem;
             color: var(--siata-gold);
-            line-height: 1.1;
-            margin-bottom: 2px;
+            line-height: 0.9;
+            font-weight: 400;
             letter-spacing: 0.5px;
         }
 
-        .brand-tagline {
-            font-size: 0.92rem;
-            font-weight: 600;
-            letter-spacing: 2.2px;
-            color: #f1f5f9;
+        .brand-condensed {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #ffffff;
             text-transform: uppercase;
+            line-height: 1;
         }
 
-        .brand-sub-tagline {
-            font-size: 0.78rem;
-            font-weight: 400;
-            letter-spacing: 1.8px;
-            color: var(--siata-gold-light);
-            text-transform: uppercase;
-            margin-top: 2px;
-        }
-
-        /* Sisi Kanan Card Login Putih */
+        /* ====================================================================
+           SISI KANAN: CARD PUTIH LOGIN BERSIH & PROPOSIONAL
+           ==================================================================== */
         .login-card {
             background: #ffffff;
-            color: #334155;
-            border-radius: 12px;
-            padding: 35px;
-            max-width: 380px;
+            color: #1e293b;
+            border-radius: 10px;
+            padding: 40px 34px 36px;
             width: 100%;
-            margin-left: auto;
-            margin-right: auto;
-            box-shadow: 0 20px 45px rgba(8, 28, 32, 0.38);
-            border: 1px solid rgba(197, 168, 128, 0.25);
+            max-width: 390px;
+            margin: 0 auto;
+            box-shadow: 0 22px 50px rgba(8, 28, 32, 0.36);
         }
 
-        .card-logo-title {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 2.4rem;
-            font-weight: 900;
-            color: var(--siata-teal-bg);
+        .card-brand-wrap {
             text-align: center;
-            letter-spacing: 2px;
-            margin-bottom: 28px;
-            line-height: 1.1;
+            margin-bottom: 18px;
+        }
+
+        .card-wordmark-sm {
+            width: 164px;
+            height: auto;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+
+        .card-subline {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .card-cursive {
+            font-family: 'Reenie Beanie', cursive;
+            font-size: 1.3rem;
+            color: var(--siata-gold);
+            line-height: 1;
+        }
+
+        .card-condensed {
+            font-family: 'Barlow Condensed', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: var(--siata-teal);
+            text-transform: uppercase;
+        }
+
+        .card-login-heading {
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #111827;
+            margin-top: 14px;
+            margin-bottom: 26px;
+            text-transform: uppercase;
         }
 
         .input-group-siata {
@@ -241,20 +246,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .input-group-siata .form-control {
-            height: 46px;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            padding: 10px 42px 10px 15px;
-            font-size: 0.9rem;
+            height: 48px;
+            border-radius: 6px;
+            border: 1px solid #d5dde5;
+            padding: 10px 44px 10px 15px;
+            font-size: 0.96rem;
+            font-weight: 500;
             color: #1e293b;
-            background-color: #f8fafc;
-            transition: all 0.2s ease;
+            background-color: #ffffff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .input-group-siata .form-control::placeholder {
+            color: #94a3b8;
+            font-weight: 400;
         }
 
         .input-group-siata .form-control:focus {
-            background-color: #ffffff;
             border-color: var(--siata-teal-btn);
-            box-shadow: 0 0 0 3px rgba(36, 99, 108, 0.14);
+            box-shadow: 0 0 0 3px rgba(45, 108, 116, 0.14);
             outline: none;
         }
 
@@ -263,115 +273,184 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             right: 14px;
             top: 50%;
             transform: translateY(-50%);
-            color: #94a3b8;
-            font-size: 0.95rem;
-            pointer-events: none;
+            color: #64748b;
+            font-size: 1rem;
+            background: transparent;
+            border: none;
+            padding: 0;
+            line-height: 1;
             transition: color 0.2s ease;
         }
 
-        .input-group-siata .form-control:focus + .input-icon-right {
+        .input-group-siata .form-control:focus ~ .input-icon-right {
             color: var(--siata-teal-btn);
         }
 
         .btn-signin {
             width: 100%;
-            height: 46px;
+            height: 48px;
             background-color: var(--siata-teal-btn);
             color: #ffffff;
             font-weight: 600;
-            font-size: 0.95rem;
+            font-size: 0.98rem;
             border: none;
-            border-radius: 8px;
-            margin-top: 6px;
-            transition: all 0.25s ease;
-            box-shadow: 0 4px 12px rgba(36, 99, 108, 0.25);
+            border-radius: 6px;
+            margin-top: 14px;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+            box-shadow: 0 4px 12px rgba(37, 97, 105, 0.22);
         }
 
         .btn-signin:hover, .btn-signin:focus {
             background-color: var(--siata-teal-btn-hover);
             color: #ffffff;
             transform: translateY(-1px);
-            box-shadow: 0 6px 15px rgba(36, 99, 108, 0.35);
         }
 
         .privacy-link {
             display: block;
             text-align: center;
-            margin-top: 20px;
-            font-size: 0.78rem;
-            color: #64748b;
+            margin-top: 16px;
+            font-size: 0.84rem;
+            font-weight: 500;
+            color: #475569;
             text-decoration: none;
             transition: color 0.2s;
         }
 
         .privacy-link:hover {
-            color: var(--siata-teal-btn);
+            color: var(--siata-teal);
             text-decoration: underline;
         }
 
         .alert-siata {
-            font-size: 0.8rem;
+            font-size: 0.84rem;
             padding: 10px 12px;
-            border-radius: 8px;
+            border-radius: 6px;
             margin-bottom: 18px;
         }
 
-        /* Responsif di Layar HP */
-        @media (max-width: 767.98px) {
+        /* Responsif Tablet & HP */
+        @media (max-width: 991.98px) {
             .brand-section {
-                text-align: center;
                 padding-right: 0;
-                margin-bottom: 28px;
+                margin-bottom: 36px;
             }
-            .brand-title {
-                font-size: 3.6rem;
+            .brand-wordmark-lg {
+                max-width: 420px;
             }
-            .brand-all-in-one {
-                font-size: 1.9rem;
+            .brand-cursive {
+                font-size: 2.5rem;
             }
-            .brand-tagline {
-                font-size: 0.8rem;
-                letter-spacing: 1.4px;
+            .brand-condensed {
+                font-size: 1.45rem;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .brand-wordmark-lg {
+                max-width: 300px;
+            }
+            .brand-cursive {
+                font-size: 2rem;
+            }
+            .brand-condensed {
+                font-size: 1.15rem;
             }
             .login-card {
-                padding: 28px 24px;
+                padding: 32px 24px;
             }
         }
     </style>
 </head>
 <body>
 
-    <!-- Ornamen Melengkung Abstrak Bergaris Tepi Emas/Krem (#c5a880) -->
-    <div class="ornament-circle-top"></div>
-    <div class="ornament-curve-bottom"></div>
-    <svg class="bg-ornament-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Gelombang Abstrak Kiri Bawah -->
-        <path d="M-80,620 C160,540 280,760 520,730 C760,700 840,860 1050,920 L-80,920 Z"
-              fill="rgba(20, 56, 62, 0.55)" stroke="#c5a880" stroke-width="2.2" />
-        <!-- Garis Lengkung Abstrak Emas Tengah -->
-        <path d="M-50,350 C250,460 440,210 780,360 C1060,480 1240,280 1490,340"
-              fill="none" stroke="rgba(197, 168, 128, 0.32)" stroke-width="1.8" stroke-dasharray="8 6" />
-        <!-- Gelombang Abstrak Kanan Atas -->
-        <path d="M920,-40 C1020,160 1220,120 1480,290 L1480,-40 Z"
-              fill="rgba(19, 53, 59, 0.45)" stroke="#c5a880" stroke-width="2.2" />
+    <!-- Background Geometris 3D Melengkung Bergaris Emas (Identik Referensi SIATA) -->
+    <svg class="siata-bg-art" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <filter id="siataShadow" x="-15%" y="-15%" width="135%" height="135%">
+                <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0b2428" flood-opacity="0.45"/>
+            </filter>
+        </defs>
+        <rect width="1440" height="820" fill="#256169"/>
+
+        <!-- Bentuk Geometris Kiri Atas & Bawah -->
+        <path d="M-120,-60 L270,-60 C320,160 400,220 620,220 L920,220 L1140,860 L-120,860 Z"
+              fill="#256169" stroke="#c9b28a" stroke-width="3.5" filter="url(#siataShadow)"/>
+
+        <!-- Kurva Emboss Tengah Kiri -->
+        <path d="M-80,140 C20,470 110,600 440,600 L720,600 L760,695 L320,695 C20,695 -60,510 -120,260 Z"
+              fill="#256169" stroke="#c9b28a" stroke-width="3.5" filter="url(#siataShadow)"/>
+
+        <!-- Pilar Kiri Atas -->
+        <path d="M320,-40 L600,-40 L655,130 C520,135 420,135 370,65 Z"
+              fill="#256169" stroke="#c9b28a" stroke-width="3.5" filter="url(#siataShadow)"/>
+
+        <!-- Pilar Tengah Atas -->
+        <path d="M695,-40 L945,-40 L1005,110 C1015,135 995,155 965,155 L790,155 C760,155 740,135 730,110 Z"
+              fill="#256169" stroke="#c9b28a" stroke-width="3.5" filter="url(#siataShadow)"/>
+
+        <!-- Kurva Kanan Atas -->
+        <path d="M1110,-40 L1500,-40 L1500,195 C1340,195 1210,120 1110,-40 Z"
+              fill="#256169" stroke="#c9b28a" stroke-width="3.5" filter="url(#siataShadow)"/>
+
+        <!-- Bentuk Kanan Bawah -->
+        <path d="M1040,285 L1360,285 L1495,860 L1185,860 Z"
+              fill="#256169" stroke="#c9b28a" stroke-width="3.5" filter="url(#siataShadow)"/>
     </svg>
 
     <div class="login-wrapper">
         <div class="login-container">
-            <div class="row align-items-center justify-content-between">
-                <!-- SISI KIRI: Teks Besar SIMTS & Sub-Teks Kursif Emas -->
-                <div class="col-lg-7 col-md-6 brand-section">
-                    <h1 class="brand-title">SIMTS</h1>
-                    <div class="brand-subtitle-wrap">
-                        <span class="brand-all-in-one">All in One</span>
-                        <div class="brand-tagline">TAHFIDZ MANAGEMENT SYSTEM - RUMAH QUR'AN QURTUBA</div>
+            <div class="row align-items-center justify-content-between g-4">
+
+                <!-- SISI KIRI: HANYA LOGO BESAR SIMS + SUBTITLE 1 BARIS -->
+                <div class="col-lg-7 brand-section">
+                    <!-- Wordmark Geometris Bulat SIMS (Gaya Identik SIATA) -->
+                    <svg class="brand-wordmark-lg" viewBox="0 0 436 128" xmlns="http://www.w3.org/2000/svg" aria-label="SIMS">
+                        <!-- S -->
+                        <path d="M98,26 L44,26 C26,26 16,36 16,49 C16,62 26,71 44,71 L74,71 C92,71 102,80 102,93 C102,106 92,115 74,115 L18,115"
+                              fill="none" stroke="#ffffff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- I -->
+                        <line x1="142" y1="26" x2="142" y2="115" stroke="#ffffff" stroke-width="17" stroke-linecap="round"/>
+                        <!-- M -->
+                        <path d="M188,115 L188,36 C188,27 196,24 202,31 L240,78 L278,31 C284,24 292,27 292,36 L292,115"
+                              fill="none" stroke="#ffffff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="240" cy="107" r="8.5" fill="#ffffff"/>
+                        <!-- S -->
+                        <path d="M416,26 L362,26 C344,26 334,36 334,49 C334,62 344,71 362,71 L392,71 C410,71 420,80 420,93 C420,106 410,115 392,115 L336,115"
+                              fill="none" stroke="#ffffff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+
+                    <div class="brand-subline">
+                        <span class="brand-cursive">All in One</span>
+                        <span class="brand-condensed">RUMAH QUR'AN QURTHUBA</span>
                     </div>
                 </div>
 
-                <!-- SISI KANAN: Card Putih Login -->
-                <div class="col-lg-5 col-md-6">
+                <!-- SISI KANAN: CARD PUTIH LOGIN BERSIH -->
+                <div class="col-lg-5">
                     <div class="login-card">
-                        <div class="card-logo-title">SIMTS</div>
+                        <div class="card-brand-wrap">
+                            <svg class="card-wordmark-sm" viewBox="0 0 436 128" xmlns="http://www.w3.org/2000/svg" aria-label="SIMS">
+                                <!-- S -->
+                                <path d="M98,26 L44,26 C26,26 16,36 16,49 C16,62 26,71 44,71 L74,71 C92,71 102,80 102,93 C102,106 92,115 74,115 L18,115"
+                                      fill="none" stroke="#256169" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+                                <!-- I -->
+                                <line x1="142" y1="26" x2="142" y2="115" stroke="#256169" stroke-width="17" stroke-linecap="round"/>
+                                <!-- M -->
+                                <path d="M188,115 L188,36 C188,27 196,24 202,31 L240,78 L278,31 C284,24 292,27 292,36 L292,115"
+                                      fill="none" stroke="#256169" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="240" cy="107" r="9" fill="#c9b28a"/>
+                                <!-- S -->
+                                <path d="M416,26 L362,26 C344,26 334,36 334,49 C334,62 344,71 362,71 L392,71 C410,71 420,80 420,93 C420,106 410,115 392,115 L336,115"
+                                      fill="none" stroke="#256169" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <div class="card-subline">
+                                <span class="card-cursive">All in One</span>
+                                <span class="card-condensed">RUMAH QUR'AN QURTHUBA</span>
+                            </div>
+                        </div>
+
+                        <div class="card-login-heading">LOGIN</div>
 
                         <?php if ($error_msg !== ''): ?>
                             <div class="alert alert-danger alert-siata d-flex align-items-center" role="alert">
@@ -388,54 +467,68 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <?php endif; ?>
 
                         <form action="login.php" method="POST" autocomplete="off">
-                            <!-- Input Username dengan Ikon User di Sebelah Kanan -->
                             <div class="input-group-siata">
-                                <input type="text" name="username" class="form-control" placeholder="Username"
+                                <input type="text" name="username" id="inpUsername" class="form-control"
+                                       placeholder="Username"
                                        value="<?= e($_POST['username'] ?? '') ?>" required autofocus>
-                                <i class="fa-solid fa-user input-icon-right"></i>
+                                <span class="input-icon-right"><i class="fa-regular fa-user"></i></span>
                             </div>
 
-                            <!-- Input Password dengan Ikon Gembok di Sebelah Kanan -->
                             <div class="input-group-siata">
-                                <input type="password" name="password" class="form-control" placeholder="Password" required>
-                                <i class="fa-solid fa-lock input-icon-right"></i>
+                                <input type="password" name="password" id="inpPassword" class="form-control"
+                                       placeholder="Password" required>
+                                <button type="button" class="input-icon-right" id="btnTogglePass" title="Tampilkan / Sembunyikan Password" style="cursor:pointer;">
+                                    <i class="fa-solid fa-lock" id="iconTogglePass"></i>
+                                </button>
                             </div>
 
-                            <!-- Tombol Sign In Lebar Penuh Berwarna Teal (#24636c) -->
                             <button type="submit" class="btn btn-signin">Sign In</button>
                         </form>
 
-                        <!-- Teks Kecil Privacy & Kebijakan di Bawah Tombol -->
                         <a href="#infoPrivacyModal" data-bs-toggle="modal" class="privacy-link">Privacy &amp; Kebijakan</a>
                     </div>
                 </div>
+
             </div>
         </div>
     </div>
 
-    <!-- Modal Ringkas Privacy & Info Akun Demo -->
+    <!-- Modal Privacy & Info Akun Demo -->
     <div class="modal fade" id="infoPrivacyModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content text-dark border-0 shadow">
-                <div class="modal-header py-2" style="background:#225b64;color:#fff;">
-                    <h6 class="modal-title fw-semibold mb-0">Privacy &amp; Kebijakan SIMTS</h6>
+            <div class="modal-content text-dark border-0 shadow-lg" style="border-radius:12px;overflow:hidden;">
+                <div class="modal-header py-2" style="background:#256169;color:#fff;">
+                    <h6 class="modal-title fw-semibold mb-0">Privacy &amp; Kebijakan SIMS</h6>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body small">
-                    <p class="mb-2">Sistem Informasi Manajemen Tahfidz Santri (SIMTS) dikelola secara resmi oleh <strong>Rumah Qur'an Qurtuba</strong>.</p>
+                <div class="modal-body small p-3">
+                    <p class="mb-2">Sistem Informasi Manajemen Santri (SIMS) dikelola resmi oleh <strong>Rumah Qur'an Qurthuba</strong>.</p>
                     <hr class="my-2">
                     <div class="fw-semibold text-secondary mb-1">Akun Demo Pengujian:</div>
                     <ul class="ps-3 mb-0">
                         <li>Admin: <code>admin</code> / <code>admin123</code></li>
                         <li>Pengajar: <code>pengajar</code> / <code>pengajar123</code></li>
-                        <li>Orang Tua Santri: <code>orang_tua</code> / <code>orang_tua123</code></li>
+                        <li>Orang Tua (Al-Fatih): <code>orang_tua</code> / <code>orang_tua123</code></li>
+                        <li>Orang Tua Lain (1 Akun = 1 Anak): <code>ortu_najwa31</code> / <code>123456</code></li>
                     </ul>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('btnTogglePass').addEventListener('click', function () {
+            const inp  = document.getElementById('inpPassword');
+            const icon = document.getElementById('iconTogglePass');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.className = 'fa-solid fa-lock-open';
+            } else {
+                inp.type = 'password';
+                icon.className = 'fa-solid fa-lock';
+            }
+        });
+    </script>
 </body>
 </html>

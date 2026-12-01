@@ -2,7 +2,7 @@
 /**
  * FILE: config/koneksi.php
  * Konfigurasi Koneksi Database & Helper Fungsi Utama
- * Aplikasi SIMTS - Rumah Qur'an Qurtuba (PHP 8+ & MySQL)
+ * Aplikasi SIMS (Sistem Informasi Manajemen Santri) - Rumah Qur'an Qurthuba (PHP 8+ & MySQL)
  */
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -37,13 +37,77 @@ if (!$conn) {
 
 mysqli_set_charset($conn, 'utf8mb4');
 
-// Otomatisasi penyederhanaan penomoran santri (1, 2, 3...) & kolom sesuai dokumen Rumah Quran Qurthuba
+// Otomatisasi penyederhanaan penomoran santri (1, 2, 3...) & kolom sesuai dokumen Rumah Qur'an Qurthuba
 $chk_col = mysqli_query($conn, "SHOW COLUMNS FROM santri LIKE 'asal_sekolah'");
 if ($chk_col && mysqli_num_rows($chk_col) === 0) {
     @mysqli_query($conn, "ALTER TABLE santri ADD COLUMN asal_sekolah VARCHAR(100) DEFAULT 'SMP / MTs Sederajat' AFTER jenjang");
     @mysqli_query($conn, "ALTER TABLE santri ADD COLUMN status_berkas VARCHAR(60) DEFAULT 'Lengkap (7 Berkas)' AFTER alamat");
     @mysqli_query($conn, "UPDATE santri SET nis = CAST(id AS CHAR), nisn = '-' WHERE nis LIKE 'QRT-%'");
-    @mysqli_query($conn, "UPDATE lembaga SET nama_lembaga='Rumah Quran Qurthuba', mudir_pimpinan='Ust. Ridwan Kamal', alamat='Perum. Griya Ranca Indah 1 Blok B1, No. 7 Kel. Jelegong, Kec. Rancaekek, Kab. Bandung', kota='Kab. Bandung', telepon='+62 896-3986-8831 (Ust. Dicky)' WHERE id=1");
+    @mysqli_query($conn, "UPDATE lembaga SET nama_lembaga='Rumah Qur\'an Qurthuba', mudir_pimpinan='Ust. Ridwan Kamal', alamat='Perum. Griya Ranca Indah 1 Blok B1, No. 7 Kel. Jelegong, Kec. Rancaekek, Kab. Bandung', kota='Kab. Bandung', telepon='+62 896-3986-8831 (Ust. Dicky)' WHERE id=1");
+}
+
+// Migrasi otomatis fitur Foto Santri, 5-Step Biodata SIATA & Multi-Status (Aktif, Tidak Aktif, Lulus, Cuti, Berhenti, Mutasi)
+$chk_foto = mysqli_query($conn, "SHOW COLUMNS FROM santri LIKE 'foto'");
+if ($chk_foto && mysqli_num_rows($chk_foto) === 0) {
+    @mysqli_query($conn, "ALTER TABLE santri MODIFY COLUMN status_santri VARCHAR(30) NOT NULL DEFAULT 'Aktif'");
+    @mysqli_query($conn, "UPDATE santri SET status_santri = 'Lulus' WHERE status_santri = 'Alumni'");
+    @mysqli_query($conn, "UPDATE santri SET status_santri = 'Berhenti' WHERE status_santri = 'Keluar'");
+    @mysqli_query($conn, "ALTER TABLE santri
+        ADD COLUMN foto VARCHAR(255) DEFAULT NULL AFTER nama_santri,
+        ADD COLUMN nama_panggilan VARCHAR(60) DEFAULT NULL AFTER foto,
+        ADD COLUMN nik VARCHAR(30) DEFAULT NULL AFTER nama_panggilan,
+        ADD COLUMN anak_ke INT DEFAULT 1 AFTER usia,
+        ADD COLUMN jml_saudara INT DEFAULT 2 AFTER anak_ke,
+        ADD COLUMN status_anak VARCHAR(20) DEFAULT 'KANDUNG' AFTER jml_saudara,
+        ADD COLUMN kota_alamat VARCHAR(80) DEFAULT 'Kab. Bandung' AFTER alamat,
+        ADD COLUMN kecamatan VARCHAR(80) DEFAULT 'Rancaekek' AFTER kota_alamat,
+        ADD COLUMN kelurahan VARCHAR(80) DEFAULT 'Jelegong' AFTER kecamatan,
+        ADD COLUMN alamat_sekolah VARCHAR(150) DEFAULT NULL AFTER asal_sekolah,
+        ADD COLUMN hafalan_lancar DECIMAL(4,1) DEFAULT 0.0 AFTER total_hafalan_juz,
+        ADD COLUMN jalur_pendaftaran VARCHAR(50) DEFAULT 'Reguler' AFTER status_berkas,
+        ADD COLUMN data_ortu_json TEXT DEFAULT NULL AFTER no_hp_orang_tua");
+}
+
+// Migrasi otomatis fitur Foto Asatidzah, Penomoran Otomatis & Multi-Status pada tabel pengajar
+$chk_foto_pgj = mysqli_query($conn, "SHOW COLUMNS FROM pengajar LIKE 'foto'");
+if ($chk_foto_pgj && mysqli_num_rows($chk_foto_pgj) === 0) {
+    @mysqli_query($conn, "ALTER TABLE pengajar MODIFY COLUMN status VARCHAR(30) NOT NULL DEFAULT 'Aktif'");
+    @mysqli_query($conn, "UPDATE pengajar SET status = 'Tidak Aktif' WHERE status = 'Nonaktif'");
+    @mysqli_query($conn, "UPDATE pengajar SET nip = CAST(id AS CHAR) WHERE nip LIKE 'QRT-%' OR nip LIKE 'AST-%'");
+    @mysqli_query($conn, "ALTER TABLE pengajar
+        ADD COLUMN foto VARCHAR(255) DEFAULT NULL AFTER nama_pengajar,
+        ADD COLUMN nik VARCHAR(30) DEFAULT NULL AFTER foto,
+        ADD COLUMN email VARCHAR(100) DEFAULT NULL AFTER no_hp,
+        ADD COLUMN kota_alamat VARCHAR(80) DEFAULT 'Kab. Bandung' AFTER alamat");
+}
+
+// Pastikan kolom predikat di setoran_tahfidz mendukung 'Mengulang' tanpa batasan ENUM lama
+$chk_pred_st = mysqli_query($conn, "SHOW COLUMNS FROM setoran_tahfidz LIKE 'predikat'");
+if ($chk_pred_st && ($row_pred = mysqli_fetch_assoc($chk_pred_st))) {
+    if (stripos($row_pred['Type'] ?? '', 'enum') !== false) {
+        @mysqli_query($conn, "ALTER TABLE setoran_tahfidz MODIFY COLUMN predikat VARCHAR(30) NOT NULL DEFAULT 'Mumtaz'");
+        @mysqli_query($conn, "UPDATE setoran_tahfidz SET predikat = 'Mengulang' WHERE predikat = 'Rosib'");
+    }
+}
+
+// Normalisasi otomatis nama lembaga 'Rumah Qur\'an Qurthuba', logo resmi, dan ejaan 'Qurthuba' di database
+$chk_logo_lbg = mysqli_query($conn, "SELECT nama_lembaga, logo FROM lembaga WHERE id=1 LIMIT 1");
+if ($chk_logo_lbg && ($row_lbg = mysqli_fetch_assoc($chk_logo_lbg))) {
+    if ($row_lbg['nama_lembaga'] !== "Rumah Qur'an Qurthuba" || $row_lbg['logo'] !== 'assets/img/logo-qurthuba.png') {
+        @mysqli_query($conn, "UPDATE lembaga SET
+            nama_lembaga = 'Rumah Qur\'an Qurthuba',
+            mudir_pimpinan = 'Ust. Ridwan Kamal',
+            alamat = 'Perum. Griya Ranca Indah 1 Blok B1, No. 7 Kel. Jelegong, Kec. Rancaekek, Kab. Bandung',
+            kota = 'Kab. Bandung',
+            telepon = '+62 896-3986-8831 (Ust. Dicky)',
+            email = 'info@qurthuba.sch.id',
+            website = 'https://qurthuba.sch.id',
+            logo = 'assets/img/logo-qurthuba.png'
+            WHERE id = 1");
+        @mysqli_query($conn, "UPDATE santri SET jilid_tahsin = REPLACE(jilid_tahsin, 'Qurtuba', 'Qurthuba') WHERE jilid_tahsin LIKE '%Qurtuba%'");
+        @mysqli_query($conn, "UPDATE setoran_tahsin SET jilid_tahsin = REPLACE(jilid_tahsin, 'Qurtuba', 'Qurthuba') WHERE jilid_tahsin LIKE '%Qurtuba%'");
+        @mysqli_query($conn, "UPDATE ujian_tahsin SET jilid_asal = REPLACE(jilid_asal, 'Qurtuba', 'Qurthuba'), jilid_tujuan = REPLACE(jilid_tujuan, 'Qurtuba', 'Qurthuba') WHERE jilid_asal LIKE '%Qurtuba%' OR jilid_tujuan LIKE '%Qurtuba%'");
+    }
 }
 
 /**
@@ -111,4 +175,140 @@ function hitung_total(mysqli $conn, string $sql, int $default = 0): int
         return (int) $row[0];
     }
     return $default;
+}
+
+/**
+ * Fungsi Helper Mendapatkan URL Pas Foto Santri (atau Avatar Default Putra/Putri)
+ */
+function foto_santri_url(?string $foto, string $jk = 'L'): string
+{
+    if (!empty($foto)) {
+        $clean_name = basename($foto);
+        $full_path  = dirname(__DIR__) . '/assets/uploads/santri/' . $clean_name;
+        if (is_file($full_path)) {
+            $ver = (int) @filemtime($full_path);
+            return base_url('assets/uploads/santri/' . $clean_name) . ($ver ? '?v=' . $ver : '');
+        }
+    }
+    $svg = ($jk === 'P') ? 'assets/img/default-santri-p.svg' : 'assets/img/default-santri-l.svg';
+    return base_url($svg);
+}
+
+/**
+ * Fungsi Helper Mendapatkan URL Pas Foto Asatidz/Guru (atau Avatar Default Ustadz/Ustadzah)
+ */
+function foto_pengajar_url(?string $foto, string $jk = 'L'): string
+{
+    if (!empty($foto)) {
+        $clean_name = basename($foto);
+        $full_path  = dirname(__DIR__) . '/assets/uploads/pengajar/' . $clean_name;
+        if (is_file($full_path)) {
+            $ver = (int) @filemtime($full_path);
+            return base_url('assets/uploads/pengajar/' . $clean_name) . ($ver ? '?v=' . $ver : '');
+        }
+    }
+    $svg = ($jk === 'P') ? 'assets/img/default-ustadzah.svg' : 'assets/img/default-ustadz.svg';
+    return base_url($svg);
+}
+
+/**
+ * Fungsi Helper Mendapatkan URL Logo Resmi Rumah Qur'an Qurthuba
+ */
+function logo_lembaga_url(): string
+{
+    return base_url('assets/img/logo-qurthuba.png');
+}
+
+/**
+ * Fungsi Helper Membuat Akun Orang Tua (1 Akun = 1 Anak) secara Otomatis
+ */
+function buat_akun_ortu_untuk_santri(mysqli $conn, int $santri_id, string $nama_santri, ?string $nama_ortu = null, ?string $no_hp = null): array
+{
+    $kata_awal = strtolower(preg_replace('/[^a-zA-Z]/', '', strtok($nama_santri, ' ') ?: 'santri'));
+    $kata_awal = substr($kata_awal ?: 'santri', 0, 10);
+    $base_user = 'ortu_' . $kata_awal . $santri_id;
+    $username  = $base_user;
+
+    $suffix = 1;
+    while (true) {
+        $esc_u = mysqli_real_escape_string($conn, $username);
+        $cek_u = mysqli_query($conn, "SELECT id FROM users WHERE username = '$esc_u' LIMIT 1");
+        if (!$cek_u || mysqli_num_rows($cek_u) === 0) {
+            break;
+        }
+        $username = $base_user . '_' . $suffix++;
+    }
+
+    $nama_lengkap  = trim((string) $nama_ortu);
+    if ($nama_lengkap === '' || $nama_lengkap === '-') {
+        $nama_lengkap = 'Orang Tua ' . $nama_santri;
+    }
+    $jabatan_label = 'Orang Tua: ' . $nama_santri;
+    $hp_clean      = trim((string) $no_hp);
+    $pass_default  = '123456';
+    $pass_hash     = password_hash($pass_default, PASSWORD_DEFAULT);
+
+    $stmt = mysqli_prepare($conn, "INSERT INTO users (nama_lengkap, username, password, role, jabatan_label, no_hp, status_aktif) VALUES (?, ?, ?, 'orang_tua', ?, ?, 'Aktif')");
+    mysqli_stmt_bind_param($stmt, 'sssss', $nama_lengkap, $username, $pass_hash, $jabatan_label, $hp_clean);
+    if (mysqli_stmt_execute($stmt)) {
+        $new_uid = (int) mysqli_insert_id($conn);
+        mysqli_stmt_close($stmt);
+        if ($new_uid > 0 && $santri_id > 0) {
+            mysqli_query($conn, "UPDATE santri SET id_user_orang_tua = $new_uid WHERE id = $santri_id");
+        }
+        return ['id' => $new_uid, 'username' => $username, 'password' => $pass_default];
+    }
+    mysqli_stmt_close($stmt);
+    return ['id' => 0, 'username' => '', 'password' => ''];
+}
+
+// Migrasi otomatis kebijakan 1 Akun Orang Tua = 1 Anak (khusus santri Aktif)
+$chk_1to1 = mysqli_query($conn, "
+    SELECT s.id, s.nama_santri, s.nama_orang_tua, s.no_hp_orang_tua, s.id_user_orang_tua
+    FROM santri s
+    WHERE s.status_santri = 'Aktif'
+      AND (
+          s.id_user_orang_tua IS NULL
+          OR s.id_user_orang_tua IN (
+              SELECT id_user_orang_tua FROM santri
+              WHERE id_user_orang_tua IS NOT NULL
+              GROUP BY id_user_orang_tua HAVING COUNT(*) > 1
+          )
+      )
+    ORDER BY s.id ASC
+");
+if ($chk_1to1 && mysqli_num_rows($chk_1to1) > 0) {
+    $used_ortu_ids = [];
+    // Pastikan akun demo utama 'orang_tua' (id=3) terhubung eksklusif ke 1 anak pertama (Santri #19 Muhammad Al-Fatih)
+    $res_u3 = mysqli_query($conn, "SELECT id FROM santri WHERE id_user_orang_tua = 3 AND status_santri = 'Aktif' ORDER BY id ASC LIMIT 1");
+    $keep_u3_santri = ($res_u3 && ($ru3 = mysqli_fetch_assoc($res_u3))) ? (int) $ru3['id'] : 0;
+    if ($keep_u3_santri > 0) {
+        $used_ortu_ids[3] = $keep_u3_santri;
+        $res_nm = mysqli_query($conn, "SELECT nama_santri FROM santri WHERE id = $keep_u3_santri LIMIT 1");
+        if ($res_nm && ($rnm = mysqli_fetch_assoc($res_nm))) {
+            $lbl = mysqli_real_escape_string($conn, 'Orang Tua: ' . $rnm['nama_santri']);
+            @mysqli_query($conn, "UPDATE users SET jabatan_label = '$lbl' WHERE id = 3 AND role = 'orang_tua'");
+        }
+    }
+
+    while ($sr = mysqli_fetch_assoc($chk_1to1)) {
+        $sid  = (int) $sr['id'];
+        $ouid = (int) ($sr['id_user_orang_tua'] ?? 0);
+        if ($ouid > 0 && isset($used_ortu_ids[$ouid]) && $used_ortu_ids[$ouid] === $sid) {
+            continue;
+        }
+        if ($ouid > 0 && !isset($used_ortu_ids[$ouid])) {
+            $used_ortu_ids[$ouid] = $sid;
+            continue;
+        }
+        buat_akun_ortu_untuk_santri($conn, $sid, $sr['nama_santri'], $sr['nama_orang_tua'], $sr['no_hp_orang_tua']);
+    }
+}
+
+// Migrasi otomatis kolom tambahan Rapor Perkembangan Santri (periode_laporan, saran_orang_tua, detail_penilaian_json)
+$chk_rpr_col = @mysqli_query($conn, "SHOW COLUMNS FROM `rapor_semester` LIKE 'detail_penilaian_json'");
+if ($chk_rpr_col && mysqli_num_rows($chk_rpr_col) === 0) {
+    @mysqli_query($conn, "ALTER TABLE `rapor_semester` ADD COLUMN `periode_laporan` VARCHAR(80) DEFAULT NULL AFTER `tahun_ajaran`");
+    @mysqli_query($conn, "ALTER TABLE `rapor_semester` ADD COLUMN `saran_orang_tua` TEXT DEFAULT NULL AFTER `catatan_muhaffizh`");
+    @mysqli_query($conn, "ALTER TABLE `rapor_semester` ADD COLUMN `detail_penilaian_json` LONGTEXT DEFAULT NULL AFTER `catatan_mudir`");
 }

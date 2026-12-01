@@ -1,6 +1,6 @@
 /**
  * FILE: assets/js/app.js
- * Script Interaksi Sidebar Responsif & Inisialisasi DataTables SIMTS
+ * Script Interaksi Sidebar Responsif & Inisialisasi DataTables SIMS
  */
 document.addEventListener('DOMContentLoaded', function () {
     const btnToggle = document.getElementById('btnToggleSidebar');
@@ -60,19 +60,19 @@ document.addEventListener('DOMContentLoaded', function () {
                         {
                             extend: 'excelHtml5',
                             text: '<i class="fa-solid fa-file-excel me-1"></i> Export Excel',
-                            className: 'btn btn-success btn-sm me-1'
+                            className: 'btn btn-success me-2'
                         },
                         {
                             extend: 'pdfHtml5',
                             text: '<i class="fa-solid fa-file-pdf me-1"></i> Export PDF',
-                            className: 'btn btn-danger btn-sm me-1',
+                            className: 'btn btn-danger me-2',
                             orientation: 'landscape',
                             pageSize: 'A4'
                         },
                         {
                             extend: 'print',
                             text: '<i class="fa-solid fa-print me-1"></i> Cetak / Print',
-                            className: 'btn btn-dark btn-sm'
+                            className: 'btn btn-dark'
                         }
                     ],
                     pageLength: 15,

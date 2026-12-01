@@ -1,7 +1,7 @@
 -- ============================================================================
 -- DATABASE: db_simts_qurtuba
--- Aplikasi: SIMTS (Sistem Informasi Manajemen Tahfidz Santri)
--- Lembaga : Rumah Qur'an Qurtuba (Berdiri Legal: 19 November 2021)
+-- Aplikasi: SIMS (Sistem Informasi Manajemen Santri)
+-- Lembaga : Rumah Qur'an Qurthuba (Berdiri Legal: 19 November 2021)
 -- Sinkron 100% dengan Dokumen Laporan Revisi Terbaru
 -- ============================================================================
 
@@ -30,8 +30,8 @@ CREATE TABLE `lembaga` (
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `lembaga` (`id`, `nama_lembaga`, `nsm_npsn`, `mudir_pimpinan`, `alamat`, `kota`, `telepon`, `email`, `website`, `tahun_ajaran_aktif`, `semester_aktif`) VALUES
-(1, 'Rumah Quran Qurthuba', '510031740092', 'Ust. Ridwan Kamal', 'Perum. Griya Ranca Indah 1 Blok B1, No. 7 Kel. Jelegong, Kec. Rancaekek, Kab. Bandung', 'Kab. Bandung', '+62 896-3986-8831 (Ust. Dicky)', 'info@qurtuba.sch.id', 'https://qurtuba.sch.id', '2025/2026', 'Genap');
+INSERT INTO `lembaga` (`id`, `nama_lembaga`, `nsm_npsn`, `mudir_pimpinan`, `alamat`, `kota`, `telepon`, `email`, `website`, `tahun_ajaran_aktif`, `semester_aktif`, `logo`) VALUES
+(1, 'Rumah Qur''an Qurthuba', '510032040092', 'Ust. Ridwan Kamal', 'Perum. Griya Ranca Indah 1 Blok B1, No. 7 Kel. Jelegong, Kec. Rancaekek, Kab. Bandung', 'Kab. Bandung', '+62 896-3986-8831 (Ust. Dicky)', 'info@qurthuba.sch.id', 'https://qurthuba.sch.id', '2025/2026', 'Genap', 'assets/img/logo-qurthuba.png');
 
 -- ----------------------------------------------------------------------------
 -- 2. TABEL USERS (Admin, Pengajar, Orang Tua Santri)
@@ -57,7 +57,9 @@ CREATE TABLE `users` (
 INSERT INTO `users` (`id`, `nama_lengkap`, `username`, `password`, `role`, `jabatan_label`, `no_hp`, `status_aktif`) VALUES
 (1, 'Admin / Ust. Ridwan (Mudir)', 'admin', '$2y$10$1fg4PNpvhOlKq5hKNcV.DOVIJEAfnrxkFJFxdqWicNuzKXmpo.tim', 'admin', 'Pimpinan & Admin Pesantren', '081210000001', 'Aktif'),
 (2, 'Musyrif & Petugas Rekap (A Yudha)', 'pengajar', '$2y$10$P3cBzPhabRrpFWb0yU90b.QtCPDYQ4o92YMlT1HiSxqli6h6xE9Si', 'pengajar', 'Musyrif Halaqah & Asrama', '081210000002', 'Aktif'),
-(3, 'Bpk. H. Sulaiman', 'orang_tua', '$2y$10$LWNcJ9XOzmxr6jTes2FY8.Oujow3J81WOTvfqSnVOW78vgzbeOhz.', 'orang_tua', 'Orang Tua Santri', '081210000003', 'Aktif');
+(3, 'Bpk. H. Sulaiman', 'orang_tua', '$2y$10$LWNcJ9XOzmxr6jTes2FY8.Oujow3J81WOTvfqSnVOW78vgzbeOhz.', 'orang_tua', 'Orang Tua: Muhammad Al-Fatih Sulaiman', '081210000003', 'Aktif'),
+(4, 'Bpk. Quraish Al-Qurtubi', 'ortu_najwa31', '123456', 'orang_tua', 'Orang Tua: Najwa Shihab Al-Qurtubi', '081284000031', 'Aktif'),
+(5, 'Bpk. Lukmanul Hakim', 'ortu_naufal46', '123456', 'orang_tua', 'Orang Tua: Naufal Dzakwan Hakim', '081285000046', 'Aktif');
 
 -- ----------------------------------------------------------------------------
 -- 3. TABEL PENGAJAR / MUSYRIF (15 Data Aktif)
@@ -73,6 +75,8 @@ CREATE TABLE `pengajar` (
   `user_id` INT DEFAULT NULL,
   `nip` VARCHAR(30) NOT NULL UNIQUE,
   `nama_pengajar` VARCHAR(120) NOT NULL,
+  `foto` VARCHAR(255) DEFAULT NULL,
+  `nik` VARCHAR(30) DEFAULT NULL,
   `jenis_kelamin` ENUM('L','P') NOT NULL DEFAULT 'L',
   `tempat_lahir` VARCHAR(60) DEFAULT NULL,
   `tanggal_lahir` DATE DEFAULT NULL,
@@ -80,29 +84,31 @@ CREATE TABLE `pengajar` (
   `jumlah_hafalan_juz` INT DEFAULT 30,
   `spesialisasi` VARCHAR(80) DEFAULT 'Musyrif Halaqah Tahfidz (Lanjutan)',
   `no_hp` VARCHAR(25) DEFAULT NULL,
+  `email` VARCHAR(100) DEFAULT NULL,
   `alamat` TEXT DEFAULT NULL,
+  `kota_alamat` VARCHAR(80) DEFAULT 'Kab. Bandung',
   `tanggal_bergabung` DATE DEFAULT '2021-11-19',
-  `status` ENUM('Aktif','Nonaktif') NOT NULL DEFAULT 'Aktif',
+  `status` VARCHAR(30) NOT NULL DEFAULT 'Aktif',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT `fk_pengajar_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `pengajar` (`id`, `user_id`, `nip`, `nama_pengajar`, `jenis_kelamin`, `tempat_lahir`, `tanggal_lahir`, `pendidikan_terakhir`, `jumlah_hafalan_juz`, `spesialisasi`, `no_hp`, `alamat`, `tanggal_bergabung`, `status`) VALUES
-(1, 1, 'QRT-STF-001', 'Ust. Ridwan', 'L', 'Bandung', '1988-05-14', 'S1 Ilmu Al-Qur''an & Tafsir', 30, 'Pimpinan Pesantren / Mudir', '081290000001', 'Rumah Wakaf Terpadu Qurtuba', '2021-11-19', 'Aktif'),
-(2, NULL, 'QRT-STF-002', 'Ust. Ahmad Fauzi, Lc.', 'L', 'Jakarta', '1991-04-12', 'S1 LIPIA Jakarta', 30, 'Musyrif Halaqah Tahfidz (Lanjutan)', '081290000002', 'Asrama Qurtuba Blok A', '2021-11-19', 'Aktif'),
-(3, NULL, 'QRT-STF-003', 'Ust. Abdurrahman Wahid, S.Pd.I', 'L', 'Bogor', '1990-11-03', 'S1 PAI UIN Jakarta', 30, 'Musyrif Halaqah Tahfidz (Lanjutan)', '081290000003', 'Asrama Qurtuba Blok A', '2022-01-10', 'Aktif'),
-(4, NULL, 'QRT-STF-004', 'Ust. Salman Al-Farisi, Lc.', 'L', 'Depok', '1994-01-19', 'S1 Universitas Al-Azhar', 30, 'Musyrif Halaqah Tahfidz (Lanjutan)', '081290000004', 'Asrama Qurtuba Blok B', '2022-07-01', 'Aktif'),
-(5, NULL, 'QRT-STF-005', 'Ust. Zaid bin Tsabit, M.Ag.', 'L', 'Surabaya', '1989-06-14', 'S2 Ilmu Al-Qur''an', 30, 'Musyrif Halaqah Tahsin (Dasar)', '081290000005', 'Asrama Qurtuba Blok B', '2022-07-01', 'Aktif'),
-(6, NULL, 'QRT-STF-006', 'Ust. Hamzah Fansuri, Al-Hafizh', 'L', 'Aceh', '1995-03-27', 'STIU Darul Hikmah', 30, 'Musyrif Halaqah Tahsin (Dasar)', '081290000006', 'Asrama Qurtuba Blok C', '2023-01-15', 'Aktif'),
-(7, NULL, 'QRT-STF-007', 'Ust. Bilal Rabah, S.Ag.', 'L', 'Bekasi', '1993-09-10', 'S1 Ilmu Al-Qur''an & Tafsir', 20, 'Musyrif Halaqah Tahsin (Dasar)', '081290000007', 'Asrama Qurtuba Blok C', '2023-07-10', 'Aktif'),
-(8, NULL, 'QRT-STF-008', 'Ust. Umar Faruq, Al-Hafizh', 'L', 'Yogyakarta', '1992-12-05', 'Ponpes Yanbu''ul Qur''an', 30, 'Musyrif Pendamping Asrama', '081290000008', 'Rumah Wakaf Terpadu Qurtuba', '2023-07-10', 'Aktif'),
-(9, NULL, 'QRT-STF-009', 'Ust. Hasan Al-Banna, S.Pd.', 'L', 'Garut', '1996-02-18', 'S1 Pendidikan Agama Islam', 18, 'Musyrif Pendamping Asrama', '081290000009', 'Rumah Wakaf Terpadu Qurtuba', '2024-01-08', 'Aktif'),
-(10, NULL, 'QRT-STF-010', 'Ust. Luthfi Hakim, Al-Hafizh', 'L', 'Cirebon', '1997-08-22', 'Ma''had Aly Tahfidz', 30, 'Musyrif Pendamping Asrama', '081290000010', 'Rumah Wakaf Terpadu Qurtuba', '2024-07-01', 'Aktif'),
-(11, NULL, 'QRT-STF-011', 'Ustdzh. Aisyah Humaira, Lc.', 'P', 'Jakarta', '1994-05-16', 'S1 LIPIA Jakarta', 30, 'Musyrif Halaqah Tahfidz (Lanjutan)', '081290000011', 'Gedung Pembinaan Putri', '2022-07-15', 'Aktif'),
-(12, NULL, 'QRT-STF-012', 'Ustdzh. Fatimah Az-Zahra, Al-Hafizhah', 'P', 'Solo', '1996-07-22', 'Ma''had Tahfidz Isy Karima', 30, 'Musyrif Halaqah Tahsin (Dasar)', '081290000012', 'Gedung Pembinaan Putri', '2023-07-15', 'Aktif'),
-(13, NULL, 'QRT-STF-013', 'Ustdzh. Khadijah Kubra, S.Pd.', 'P', 'Tangerang', '1993-02-11', 'S1 PGMI', 25, 'Musyrif Pendamping Asrama', '081290000013', 'Gedung Pembinaan Putri', '2024-01-10', 'Aktif'),
-(14, NULL, 'QRT-STF-014', 'Ustdzh. Maryam Qanitah, Al-Hafizhah', 'P', 'Malang', '1997-10-30', 'STIQ Zad Cianjur', 30, 'Musyrif Halaqah Tahsin (Dasar)', '081290000014', 'Gedung Pembinaan Putri', '2024-07-15', 'Aktif'),
-(15, 2, 'QRT-STF-015', 'A Yudha (Petugas Rekapitulasi)', 'L', 'Sumedang', '2007-04-09', 'Santri Senior / Amanah Rekap', 15, 'Petugas Rekapitulasi Internal', '081290000015', 'Rumah Wakaf Terpadu Qurtuba', '2023-07-15', 'Aktif');
+(1, 1, '1', 'Ust. Ridwan', 'L', 'Bandung', '1988-05-14', 'S1 Ilmu Al-Qur''an & Tafsir', 30, 'Pimpinan Pesantren / Mudir', '081290000001', 'Rumah Wakaf Terpadu Qurtuba', '2021-11-19', 'Aktif'),
+(2, NULL, '2', 'Ust. Ahmad Fauzi, Lc.', 'L', 'Jakarta', '1991-04-12', 'S1 LIPIA Jakarta', 30, 'Musyrif Halaqah Tahfidz (Lanjutan)', '081290000002', 'Asrama Qurtuba Blok A', '2021-11-19', 'Aktif'),
+(3, NULL, '3', 'Ust. Abdurrahman Wahid, S.Pd.I', 'L', 'Bogor', '1990-11-03', 'S1 PAI UIN Jakarta', 30, 'Musyrif Halaqah Tahfidz (Lanjutan)', '081290000003', 'Asrama Qurtuba Blok A', '2022-01-10', 'Aktif'),
+(4, NULL, '4', 'Ust. Salman Al-Farisi, Lc.', 'L', 'Depok', '1994-01-19', 'S1 Universitas Al-Azhar', 30, 'Musyrif Halaqah Tahfidz (Lanjutan)', '081290000004', 'Asrama Qurtuba Blok B', '2022-07-01', 'Aktif'),
+(5, NULL, '5', 'Ust. Zaid bin Tsabit, M.Ag.', 'L', 'Surabaya', '1989-06-14', 'S2 Ilmu Al-Qur''an', 30, 'Musyrif Halaqah Tahsin (Dasar)', '081290000005', 'Asrama Qurtuba Blok B', '2022-07-01', 'Aktif'),
+(6, NULL, '6', 'Ust. Hamzah Fansuri, Al-Hafizh', 'L', 'Aceh', '1995-03-27', 'STIU Darul Hikmah', 30, 'Musyrif Halaqah Tahsin (Dasar)', '081290000006', 'Asrama Qurtuba Blok C', '2023-01-15', 'Aktif'),
+(7, NULL, '7', 'Ust. Bilal Rabah, S.Ag.', 'L', 'Bekasi', '1993-09-10', 'S1 Ilmu Al-Qur''an & Tafsir', 20, 'Musyrif Halaqah Tahsin (Dasar)', '081290000007', 'Asrama Qurtuba Blok C', '2023-07-10', 'Aktif'),
+(8, NULL, '8', 'Ust. Umar Faruq, Al-Hafizh', 'L', 'Yogyakarta', '1992-12-05', 'Ponpes Yanbu''ul Qur''an', 30, 'Musyrif Pendamping Asrama', '081290000008', 'Rumah Wakaf Terpadu Qurtuba', '2023-07-10', 'Aktif'),
+(9, NULL, '9', 'Ust. Hasan Al-Banna, S.Pd.', 'L', 'Garut', '1996-02-18', 'S1 Pendidikan Agama Islam', 18, 'Musyrif Pendamping Asrama', '081290000009', 'Rumah Wakaf Terpadu Qurtuba', '2024-01-08', 'Aktif'),
+(10, NULL, '10', 'Ust. Luthfi Hakim, Al-Hafizh', 'L', 'Cirebon', '1997-08-22', 'Ma''had Aly Tahfidz', 30, 'Musyrif Pendamping Asrama', '081290000010', 'Rumah Wakaf Terpadu Qurtuba', '2024-07-01', 'Aktif'),
+(11, NULL, '11', 'Ustdzh. Aisyah Humaira, Lc.', 'P', 'Jakarta', '1994-05-16', 'S1 LIPIA Jakarta', 30, 'Musyrif Halaqah Tahfidz (Lanjutan)', '081290000011', 'Gedung Pembinaan Putri', '2022-07-15', 'Aktif'),
+(12, NULL, '12', 'Ustdzh. Fatimah Az-Zahra, Al-Hafizhah', 'P', 'Solo', '1996-07-22', 'Ma''had Tahfidz Isy Karima', 30, 'Musyrif Halaqah Tahsin (Dasar)', '081290000012', 'Gedung Pembinaan Putri', '2023-07-15', 'Aktif'),
+(13, NULL, '13', 'Ustdzh. Khadijah Kubra, S.Pd.', 'P', 'Tangerang', '1993-02-11', 'S1 PGMI', 25, 'Musyrif Pendamping Asrama', '081290000013', 'Gedung Pembinaan Putri', '2024-01-10', 'Aktif'),
+(14, NULL, '14', 'Ustdzh. Maryam Qanitah, Al-Hafizhah', 'P', 'Malang', '1997-10-30', 'STIQ Zad Cianjur', 30, 'Musyrif Halaqah Tahsin (Dasar)', '081290000014', 'Gedung Pembinaan Putri', '2024-07-15', 'Aktif'),
+(15, 2, '15', 'A Yudha (Petugas Rekapitulasi)', 'L', 'Sumedang', '2007-04-09', 'Santri Senior / Amanah Rekap', 15, 'Petugas Rekapitulasi Internal', '081290000015', 'Rumah Wakaf Terpadu Qurtuba', '2023-07-15', 'Aktif');
 
 -- ----------------------------------------------------------------------------
 -- 4. TABEL HALAQAH (Kelompok Bimbingan Musyrif)
@@ -139,11 +145,19 @@ CREATE TABLE `santri` (
   `nis` VARCHAR(30) NOT NULL UNIQUE,
   `nisn` VARCHAR(30) DEFAULT NULL,
   `nama_santri` VARCHAR(120) NOT NULL,
+  `foto` VARCHAR(255) DEFAULT NULL,
+  `nama_panggilan` VARCHAR(60) DEFAULT NULL,
+  `nik` VARCHAR(30) DEFAULT NULL,
   `jenis_kelamin` ENUM('L','P') NOT NULL DEFAULT 'L',
-  `tempat_lahir` VARCHAR(60) DEFAULT 'Jakarta',
+  `tempat_lahir` VARCHAR(60) DEFAULT 'Kab. Bandung',
   `tanggal_lahir` DATE DEFAULT '2012-01-01',
   `usia` INT NOT NULL DEFAULT 14,
+  `anak_ke` INT DEFAULT 1,
+  `jml_saudara` INT DEFAULT 2,
+  `status_anak` VARCHAR(20) DEFAULT 'KANDUNG',
   `jenjang` ENUM('SMP','SMA') NOT NULL DEFAULT 'SMP',
+  `asal_sekolah` VARCHAR(100) DEFAULT 'SMP / MTs Sederajat',
+  `alamat_sekolah` VARCHAR(150) DEFAULT NULL,
   `tahun_angkatan` VARCHAR(20) NOT NULL DEFAULT '2025/2026',
   `kategori_halaqah` ENUM('Tahsin Dasar','Tahfidz Lanjutan') NOT NULL DEFAULT 'Tahsin Dasar',
   `kelompok_musyrif` VARCHAR(100) NOT NULL DEFAULT 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)',
@@ -151,14 +165,21 @@ CREATE TABLE `santri` (
   `jilid_tahsin` VARCHAR(40) DEFAULT 'Al-Qur''an / Tajwid',
   `target_juz` INT NOT NULL DEFAULT 5,
   `total_hafalan_juz` DECIMAL(4,1) DEFAULT 1.0,
+  `hafalan_lancar` DECIMAL(4,1) DEFAULT 0.0,
   `halaqah_id` INT DEFAULT 1,
   `pengajar_id` INT DEFAULT 1,
   `id_user_orang_tua` INT DEFAULT 3,
   `nama_orang_tua` VARCHAR(120) DEFAULT NULL,
   `no_hp_orang_tua` VARCHAR(25) DEFAULT NULL,
+  `data_ortu_json` TEXT DEFAULT NULL,
   `alamat` TEXT DEFAULT NULL,
+  `kota_alamat` VARCHAR(80) DEFAULT 'Kab. Bandung',
+  `kecamatan` VARCHAR(80) DEFAULT 'Rancaekek',
+  `kelurahan` VARCHAR(80) DEFAULT 'Jelegong',
+  `status_berkas` VARCHAR(60) DEFAULT 'Lengkap (7 Berkas)',
+  `jalur_pendaftaran` VARCHAR(50) DEFAULT 'Reguler',
   `tanggal_masuk` DATE DEFAULT '2025-07-15',
-  `status_santri` ENUM('Aktif','Alumni','Keluar') NOT NULL DEFAULT 'Aktif',
+  `status_santri` VARCHAR(30) NOT NULL DEFAULT 'Aktif',
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT `fk_santri_halaqah` FOREIGN KEY (`halaqah_id`) REFERENCES `halaqah`(`id`) ON DELETE SET NULL,
   CONSTRAINT `fk_santri_pengajar` FOREIGN KEY (`pengajar_id`) REFERENCES `pengajar`(`id`) ON DELETE SET NULL,
@@ -167,26 +188,26 @@ CREATE TABLE `santri` (
 
 INSERT INTO `santri` (`id`, `nis`, `nisn`, `nama_santri`, `jenis_kelamin`, `tempat_lahir`, `tanggal_lahir`, `usia`, `jenjang`, `tahun_angkatan`, `kategori_halaqah`, `kelompok_musyrif`, `kelas_program`, `jilid_tahsin`, `target_juz`, `total_hafalan_juz`, `halaqah_id`, `pengajar_id`, `id_user_orang_tua`, `nama_orang_tua`, `no_hp_orang_tua`, `alamat`, `tanggal_masuk`, `status_santri`) VALUES
 -- Angkatan 2021/2022 (10 Santri: 4 Alumni, 6 Keluar, 0 Aktif)
-(1, '1', '0081001001', 'Ahmad Fauzan Hakim', 'L', 'Jakarta', '2008-03-11', 18, 'SMA', '2021/2022', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Lulus Program 3 Tahun', 'Al-Qur''an / Tajwid', 30, 30.0, 1, 2, NULL, 'Bpk. Lukman Hakim', '081281000001', 'Jakarta Selatan', '2021-11-19', 'Alumni'),
-(2, '2', '0081001002', 'Rizki Ramadhan Putra', 'L', 'Depok', '2008-06-19', 18, 'SMA', '2021/2022', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Lulus Program 3 Tahun', 'Al-Qur''an / Tajwid', 30, 25.0, 1, 2, NULL, 'Ibu Siti Aminah', '081281000002', 'Depok', '2021-11-19', 'Alumni'),
-(3, '3', '0081001003', 'Luqman Al-Farizi', 'L', 'Bogor', '2009-01-24', 17, 'SMA', '2021/2022', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Lulus Program 3 Tahun', 'Al-Qur''an / Tajwid', 20, 20.0, 1, 2, NULL, 'Bpk. Mansur', '081281000003', 'Bogor', '2021-11-19', 'Alumni'),
-(4, '4', '0081001004', 'Fadhlan Maulana', 'L', 'Bekasi', '2008-09-05', 18, 'SMA', '2021/2022', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Lulus Program 3 Tahun', 'Al-Qur''an / Tajwid', 20, 18.0, 1, 2, NULL, 'Ibu Rahmawati', '081281000004', 'Bekasi', '2021-11-19', 'Alumni'),
-(5, '5', '0081001005', 'Daffa Pratama', 'L', 'Jakarta', '2009-02-14', 17, 'SMA', '2021/2022', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Program 3 Tahun', 'Qurtuba Jilid 5', 10, 3.0, 4, 5, NULL, 'Bpk. Hendra', '081281000005', 'Jakarta Timur', '2021-11-19', 'Keluar'),
-(6, '6', '0081001006', 'Galih Permana', 'L', 'Tangerang', '2009-04-17', 17, 'SMA', '2021/2022', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Program 3 Tahun', 'Qurtuba Jilid 4', 10, 2.0, 4, 5, NULL, 'Bpk. Wahyudi', '081281000006', 'Tangerang', '2021-11-19', 'Keluar'),
-(7, '7', '0081001007', 'Ilham Saputra', 'L', 'Bogor', '2009-07-29', 17, 'SMA', '2021/2022', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Program 3 Tahun', 'Qurtuba Jilid 6', 10, 4.0, 4, 5, NULL, 'Bpk. Agus', '081281000007', 'Bogor', '2021-11-19', 'Keluar'),
-(8, '8', '0081001008', 'Rafi Akbar', 'L', 'Jakarta', '2009-10-12', 17, 'SMA', '2021/2022', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Program 3 Tahun', 'Qurtuba Jilid 3', 10, 1.5, 5, 6, NULL, 'Ibu Nurjanah', '081281000008', 'Jakarta Barat', '2021-11-19', 'Keluar'),
-(9, '9', '0081001009', 'Bagas Nugroho', 'L', 'Depok', '2008-12-03', 18, 'SMA', '2021/2022', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Program 3 Tahun', 'Qurtuba Jilid 5', 10, 2.5, 5, 6, NULL, 'Bpk. Bambang', '081281000009', 'Depok', '2021-11-19', 'Keluar'),
-(10, '10', '0081001010', 'Taufik Hidayat', 'L', 'Bekasi', '2009-05-20', 17, 'SMA', '2021/2022', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Program 3 Tahun', 'Qurtuba Jilid 4', 10, 2.0, 5, 6, NULL, 'Ibu Maryam', '081281000010', 'Bekasi', '2021-11-19', 'Keluar'),
+(1, '1', '0081001001', 'Ahmad Fauzan Hakim', 'L', 'Jakarta', '2008-03-11', 18, 'SMA', '2021/2022', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Lulus Program 3 Tahun', 'Al-Qur''an / Tajwid', 30, 30.0, 1, 2, NULL, 'Bpk. Lukman Hakim', '081281000001', 'Jakarta Selatan', '2021-11-19', 'Lulus'),
+(2, '2', '0081001002', 'Rizki Ramadhan Putra', 'L', 'Depok', '2008-06-19', 18, 'SMA', '2021/2022', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Lulus Program 3 Tahun', 'Al-Qur''an / Tajwid', 30, 25.0, 1, 2, NULL, 'Ibu Siti Aminah', '081281000002', 'Depok', '2021-11-19', 'Lulus'),
+(3, '3', '0081001003', 'Luqman Al-Farizi', 'L', 'Bogor', '2009-01-24', 17, 'SMA', '2021/2022', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Lulus Program 3 Tahun', 'Al-Qur''an / Tajwid', 20, 20.0, 1, 2, NULL, 'Bpk. Mansur', '081281000003', 'Bogor', '2021-11-19', 'Lulus'),
+(4, '4', '0081001004', 'Fadhlan Maulana', 'L', 'Bekasi', '2008-09-05', 18, 'SMA', '2021/2022', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Lulus Program 3 Tahun', 'Al-Qur''an / Tajwid', 20, 18.0, 1, 2, NULL, 'Ibu Rahmawati', '081281000004', 'Bekasi', '2021-11-19', 'Lulus'),
+(5, '5', '0081001005', 'Daffa Pratama', 'L', 'Jakarta', '2009-02-14', 17, 'SMA', '2021/2022', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Program 3 Tahun', 'Qurthuba Jilid 5', 10, 3.0, 4, 5, NULL, 'Bpk. Hendra', '081281000005', 'Jakarta Timur', '2021-11-19', 'Berhenti'),
+(6, '6', '0081001006', 'Galih Permana', 'L', 'Tangerang', '2009-04-17', 17, 'SMA', '2021/2022', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Program 3 Tahun', 'Qurthuba Jilid 4', 10, 2.0, 4, 5, NULL, 'Bpk. Wahyudi', '081281000006', 'Tangerang', '2021-11-19', 'Berhenti'),
+(7, '7', '0081001007', 'Ilham Saputra', 'L', 'Bogor', '2009-07-29', 17, 'SMA', '2021/2022', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Program 3 Tahun', 'Qurthuba Jilid 6', 10, 4.0, 4, 5, NULL, 'Bpk. Agus', '081281000007', 'Bogor', '2021-11-19', 'Berhenti'),
+(8, '8', '0081001008', 'Rafi Akbar', 'L', 'Jakarta', '2009-10-12', 17, 'SMA', '2021/2022', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Program 3 Tahun', 'Qurthuba Jilid 3', 10, 1.5, 5, 6, NULL, 'Ibu Nurjanah', '081281000008', 'Jakarta Barat', '2021-11-19', 'Berhenti'),
+(9, '9', '0081001009', 'Bagas Nugroho', 'L', 'Depok', '2008-12-03', 18, 'SMA', '2021/2022', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Program 3 Tahun', 'Qurthuba Jilid 5', 10, 2.5, 5, 6, NULL, 'Bpk. Bambang', '081281000009', 'Depok', '2021-11-19', 'Berhenti'),
+(10, '10', '0081001010', 'Taufik Hidayat', 'L', 'Bekasi', '2009-05-20', 17, 'SMA', '2021/2022', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Program 3 Tahun', 'Qurthuba Jilid 4', 10, 2.0, 5, 6, NULL, 'Ibu Maryam', '081281000010', 'Bekasi', '2021-11-19', 'Berhenti'),
 
 -- Angkatan 2022/2023 (8 Santri: 2 Alumni, 6 Keluar, 0 Aktif)
-(11, '11', '0092001011', 'Farhan Abdillah', 'L', 'Jakarta', '2009-02-08', 17, 'SMA', '2022/2023', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Lulus Program 3 Tahun', 'Al-Qur''an / Tajwid', 30, 30.0, 1, 2, NULL, 'Bpk. Abdillah', '081282000011', 'Jakarta Selatan', '2022-07-15', 'Alumni'),
-(12, '12', '0092001012', 'Muhammad Raihan', 'L', 'Bandung', '2009-08-15', 17, 'SMA', '2022/2023', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Lulus Program 3 Tahun', 'Al-Qur''an / Tajwid', 25, 21.5, 1, 2, NULL, 'Ibu Kurnia', '081282000012', 'Bandung', '2022-07-15', 'Alumni'),
-(13, '13', '0092001013', 'Azka Firdaus', 'L', 'Depok', '2010-01-19', 16, 'SMA', '2022/2023', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Program 3 Tahun', 'Qurtuba Jilid 6', 10, 4.5, 4, 5, NULL, 'Bpk. Firdaus', '081282000013', 'Depok', '2022-07-15', 'Keluar'),
-(14, '14', '0092001014', 'Yoga Pratama', 'L', 'Bogor', '2010-03-22', 16, 'SMA', '2022/2023', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Program 3 Tahun', 'Qurtuba Jilid 4', 10, 2.0, 4, 5, NULL, 'Bpk. Sutrisno', '081282000014', 'Bogor', '2022-07-15', 'Keluar'),
-(15, '15', '0092001015', 'Reno Wijaya', 'L', 'Jakarta', '2010-05-11', 16, 'SMA', '2022/2023', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Program 3 Tahun', 'Qurtuba Jilid 3', 10, 1.0, 5, 6, NULL, 'Bpk. Heri', '081282000015', 'Jakarta Pusat', '2022-07-15', 'Keluar'),
-(16, '16', '0092001016', 'Kevin Maulana', 'L', 'Bekasi', '2009-11-04', 17, 'SMA', '2022/2023', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Program 3 Tahun', 'Qurtuba Jilid 5', 10, 3.0, 5, 6, NULL, 'Bpk. Suryadi', '081282000016', 'Bekasi', '2022-07-15', 'Keluar'),
-(17, '17', '0092001017', 'Nabil Al-Ghozali', 'L', 'Tangerang', '2010-07-14', 16, 'SMA', '2022/2023', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Program 3 Tahun', 'Qurtuba Jilid 5', 10, 2.5, 4, 5, NULL, 'Ibu Halimah', '081282000017', 'Tangerang', '2022-07-15', 'Keluar'),
-(18, '18', '0092001018', 'Dimas Anggara', 'L', 'Jakarta', '2010-09-28', 16, 'SMA', '2022/2023', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Program 3 Tahun', 'Qurtuba Jilid 4', 10, 1.5, 5, 6, NULL, 'Bpk. Supardi', '081282000018', 'Jakarta Utara', '2022-07-15', 'Keluar'),
+(11, '11', '0092001011', 'Farhan Abdillah', 'L', 'Jakarta', '2009-02-08', 17, 'SMA', '2022/2023', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Lulus Program 3 Tahun', 'Al-Qur''an / Tajwid', 30, 30.0, 1, 2, NULL, 'Bpk. Abdillah', '081282000011', 'Jakarta Selatan', '2022-07-15', 'Lulus'),
+(12, '12', '0092001012', 'Muhammad Raihan', 'L', 'Bandung', '2009-08-15', 17, 'SMA', '2022/2023', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Lulus Program 3 Tahun', 'Al-Qur''an / Tajwid', 25, 21.5, 1, 2, NULL, 'Ibu Kurnia', '081282000012', 'Bandung', '2022-07-15', 'Lulus'),
+(13, '13', '0092001013', 'Azka Firdaus', 'L', 'Depok', '2010-01-19', 16, 'SMA', '2022/2023', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Program 3 Tahun', 'Qurthuba Jilid 6', 10, 4.5, 4, 5, NULL, 'Bpk. Firdaus', '081282000013', 'Depok', '2022-07-15', 'Berhenti'),
+(14, '14', '0092001014', 'Yoga Pratama', 'L', 'Bogor', '2010-03-22', 16, 'SMA', '2022/2023', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Program 3 Tahun', 'Qurthuba Jilid 4', 10, 2.0, 4, 5, NULL, 'Bpk. Sutrisno', '081282000014', 'Bogor', '2022-07-15', 'Berhenti'),
+(15, '15', '0092001015', 'Reno Wijaya', 'L', 'Jakarta', '2010-05-11', 16, 'SMA', '2022/2023', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Program 3 Tahun', 'Qurthuba Jilid 3', 10, 1.0, 5, 6, NULL, 'Bpk. Heri', '081282000015', 'Jakarta Pusat', '2022-07-15', 'Berhenti'),
+(16, '16', '0092001016', 'Kevin Maulana', 'L', 'Bekasi', '2009-11-04', 17, 'SMA', '2022/2023', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Program 3 Tahun', 'Qurthuba Jilid 5', 10, 3.0, 5, 6, NULL, 'Bpk. Suryadi', '081282000016', 'Bekasi', '2022-07-15', 'Berhenti'),
+(17, '17', '0092001017', 'Nabil Al-Ghozali', 'L', 'Tangerang', '2010-07-14', 16, 'SMA', '2022/2023', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Program 3 Tahun', 'Qurthuba Jilid 5', 10, 2.5, 4, 5, NULL, 'Ibu Halimah', '081282000017', 'Tangerang', '2022-07-15', 'Berhenti'),
+(18, '18', '0092001018', 'Dimas Anggara', 'L', 'Jakarta', '2010-09-28', 16, 'SMA', '2022/2023', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Program 3 Tahun', 'Qurthuba Jilid 4', 10, 1.5, 5, 6, NULL, 'Bpk. Supardi', '081282000018', 'Jakarta Utara', '2022-07-15', 'Berhenti'),
 
 -- Angkatan 2023/2024 (12 Santri: 8 Aktif Tahfidz Lanjutan, 4 Keluar)
 (19, '19', '0103001019', 'Muhammad Al-Fatih Sulaiman', 'L', 'Jakarta', '2010-03-14', 16, 'SMA', '2023/2024', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Tahun ke-3 (Tingkat Akhir)', 'Al-Qur''an / Tajwid', 30, 22.0, 1, 2, 3, 'Bpk. H. Sulaiman', '081210000003', 'Jl. Kebagusan Raya No. 10', '2023-07-15', 'Aktif'),
@@ -197,13 +218,13 @@ INSERT INTO `santri` (`id`, `nis`, `nisn`, `nama_santri`, `jenis_kelamin`, `temp
 (24, '24', '0103001024', 'Thalhah Ubaidillah', 'L', 'Bogor', '2010-10-09', 16, 'SMA', '2023/2024', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Tahun ke-3 (Tingkat Akhir)', 'Al-Qur''an / Tajwid', 20, 14.5, 1, 2, NULL, 'Bpk. Burhanuddin', '081283000024', 'Kalibata Utara', '2023-07-15', 'Aktif'),
 (25, '25', '0103001025', 'Asma Dzatun Nithaqain', 'P', 'Jakarta', '2009-10-15', 17, 'SMA', '2023/2024', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Tahun ke-3 (Tingkat Akhir)', 'Al-Qur''an / Tajwid', 30, 24.0, 1, 11, NULL, 'Ibu Aisyah', '081283000025', 'Radio Dalam', '2023-07-15', 'Aktif'),
 (26, '26', '0103001026', 'Sumayyah Syahidah', 'P', 'Bandung', '2010-06-07', 16, 'SMA', '2023/2024', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)', 'Tahun ke-3 (Tingkat Akhir)', 'Al-Qur''an / Tajwid', 30, 20.0, 1, 11, NULL, 'Bpk. Dadang Hermawan', '081283000026', 'Gandaria I', '2023-07-15', 'Aktif'),
-(27, '27', '0103001027', 'Fahmi Idris', 'L', 'Jakarta', '2010-04-12', 16, 'SMA', '2023/2024', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Abdurrahman (Tahfidz Lanjutan B)', 'Tahun ke-3 (Tingkat Akhir)', 'Qurtuba Jilid 6', 15, 5.0, 2, 3, NULL, 'Bpk. Idris', '081283000027', 'Jakarta Timur', '2023-07-15', 'Keluar'),
-(28, '28', '0103001028', 'Reza Pahlevi', 'L', 'Bekasi', '2010-08-19', 16, 'SMA', '2023/2024', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Abdurrahman (Tahfidz Lanjutan B)', 'Tahun ke-3 (Tingkat Akhir)', 'Qurtuba Jilid 5', 15, 3.0, 2, 3, NULL, 'Bpk. Herman', '081283000028', 'Bekasi', '2023-07-15', 'Keluar'),
-(29, '29', '0103001029', 'Rendi Kurniawan', 'L', 'Depok', '2010-09-02', 16, 'SMA', '2023/2024', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Abdurrahman (Tahfidz Lanjutan B)', 'Tahun ke-3 (Tingkat Akhir)', 'Qurtuba Jilid 5', 15, 4.0, 2, 3, NULL, 'Bpk. Kurnia', '081283000029', 'Depok', '2023-07-15', 'Keluar'),
-(30, '30', '0103001030', 'Fajar Shidiq', 'L', 'Bogor', '2010-05-15', 16, 'SMA', '2023/2024', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Abdurrahman (Tahfidz Lanjutan B)', 'Tahun ke-3 (Tingkat Akhir)', 'Qurtuba Jilid 4', 15, 2.5, 2, 3, NULL, 'Bpk. Shidiq', '081283000030', 'Bogor', '2023-07-15', 'Keluar'),
+(27, '27', '0103001027', 'Fahmi Idris', 'L', 'Jakarta', '2010-04-12', 16, 'SMA', '2023/2024', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Abdurrahman (Tahfidz Lanjutan B)', 'Tahun ke-3 (Tingkat Akhir)', 'Qurthuba Jilid 6', 15, 5.0, 2, 3, NULL, 'Bpk. Idris', '081283000027', 'Jakarta Timur', '2023-07-15', 'Berhenti'),
+(28, '28', '0103001028', 'Reza Pahlevi', 'L', 'Bekasi', '2010-08-19', 16, 'SMA', '2023/2024', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Abdurrahman (Tahfidz Lanjutan B)', 'Tahun ke-3 (Tingkat Akhir)', 'Qurthuba Jilid 5', 15, 3.0, 2, 3, NULL, 'Bpk. Herman', '081283000028', 'Bekasi', '2023-07-15', 'Berhenti'),
+(29, '29', '0103001029', 'Rendi Kurniawan', 'L', 'Depok', '2010-09-02', 16, 'SMA', '2023/2024', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Abdurrahman (Tahfidz Lanjutan B)', 'Tahun ke-3 (Tingkat Akhir)', 'Qurthuba Jilid 5', 15, 4.0, 2, 3, NULL, 'Bpk. Kurnia', '081283000029', 'Depok', '2023-07-15', 'Berhenti'),
+(30, '30', '0103001030', 'Fajar Shidiq', 'L', 'Bogor', '2010-05-15', 16, 'SMA', '2023/2024', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Abdurrahman (Tahfidz Lanjutan B)', 'Tahun ke-3 (Tingkat Akhir)', 'Qurthuba Jilid 4', 15, 2.5, 2, 3, NULL, 'Bpk. Shidiq', '081283000030', 'Bogor', '2023-07-15', 'Berhenti'),
 
 -- Angkatan 2024/2025 (15 Santri: 12 Aktif Tahfidz Lanjutan, 3 Keluar)
-(31, '31', '0114001031', 'Najwa Shihab Al-Qurtubi', 'P', 'Jakarta', '2011-09-12', 15, 'SMP', '2024/2025', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Abdurrahman (Tahfidz Lanjutan B)', 'Tahun ke-2 (Tingkat Menengah)', 'Al-Qur''an / Tajwid', 15, 8.5, 2, 11, 3, 'Bpk. H. Sulaiman', '081210000003', 'Jl. Kebagusan Raya No. 10', '2024-07-15', 'Aktif'),
+(31, '31', '0114001031', 'Najwa Shihab Al-Qurtubi', 'P', 'Jakarta', '2011-09-12', 15, 'SMP', '2024/2025', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Abdurrahman (Tahfidz Lanjutan B)', 'Tahun ke-2 (Tingkat Menengah)', 'Al-Qur''an / Tajwid', 15, 8.5, 2, 11, 4, 'Bpk. Quraish Al-Qurtubi', '081284000031', 'Jl. Kebagusan Raya No. 10', '2024-07-15', 'Aktif'),
 (32, '32', '0114001032', 'Fathan Mubina Ramadhan', 'L', 'Jakarta', '2011-08-17', 15, 'SMP', '2024/2025', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Abdurrahman (Tahfidz Lanjutan B)', 'Tahun ke-2 (Tingkat Menengah)', 'Al-Qur''an / Tajwid', 15, 9.0, 2, 3, NULL, 'Ibu Fatimah', '081284000032', 'Cilandak Tengah', '2024-07-15', 'Aktif'),
 (33, '33', '0114001033', 'Yusuf Manshur Al-Ayyubi', 'L', 'Bandung', '2012-02-14', 14, 'SMP', '2024/2025', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Abdurrahman (Tahfidz Lanjutan B)', 'Tahun ke-2 (Tingkat Menengah)', 'Al-Qur''an / Tajwid', 15, 7.5, 2, 3, NULL, 'Bpk. Ridwan Kamiluddin', '081284000033', 'Kemang Timur', '2024-07-15', 'Aktif'),
 (34, '34', '0114001034', 'Usamah bin Zaid', 'L', 'Jakarta', '2011-07-16', 15, 'SMP', '2024/2025', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Abdurrahman (Tahfidz Lanjutan B)', 'Tahun ke-2 (Tingkat Menengah)', 'Al-Qur''an / Tajwid', 15, 8.0, 2, 3, NULL, 'Bpk. Zainal Abidin', '081284000034', 'Bukit Duri', '2024-07-15', 'Aktif'),
@@ -215,24 +236,24 @@ INSERT INTO `santri` (`id`, `nis`, `nisn`, `nama_santri`, `jenis_kelamin`, `temp
 (40, '40', '0114001040', 'Hanifah Muslimah', 'P', 'Jakarta', '2012-04-21', 14, 'SMP', '2024/2025', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Salman Al-Farisi (Tahfidz Lanjutan C)', 'Tahun ke-2 (Tingkat Menengah)', 'Al-Qur''an / Tajwid', 10, 7.0, 3, 14, NULL, 'Ibu Muhadjir', '081284000040', 'Fatmawati', '2024-07-15', 'Aktif'),
 (41, '41', '0114001041', 'Salma Salsabila', 'P', 'Depok', '2011-12-03', 15, 'SMP', '2024/2025', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Salman Al-Farisi (Tahfidz Lanjutan C)', 'Tahun ke-2 (Tingkat Menengah)', 'Al-Qur''an / Tajwid', 15, 9.5, 3, 14, NULL, 'Bpk. Nurhadi', '081284000041', 'Cinere Raya', '2024-07-15', 'Aktif'),
 (42, '42', '0114001042', 'Nusaibah binti Ka''ab', 'P', 'Jakarta', '2011-09-25', 15, 'SMP', '2024/2025', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Salman Al-Farisi (Tahfidz Lanjutan C)', 'Tahun ke-2 (Tingkat Menengah)', 'Al-Qur''an / Tajwid', 15, 8.0, 3, 14, NULL, 'Bpk. Wahyu Hidayat', '081284000042', 'Kebayoran Baru', '2024-07-15', 'Aktif'),
-(43, '43', '0114001043', 'Arif Rahman', 'L', 'Bekasi', '2012-01-30', 14, 'SMP', '2024/2025', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Salman Al-Farisi (Tahfidz Lanjutan C)', 'Tahun ke-2 (Tingkat Menengah)', 'Qurtuba Jilid 6', 10, 2.0, 3, 4, NULL, 'Bpk. Rahman', '081284000043', 'Bekasi', '2024-07-15', 'Keluar'),
-(44, '44', '0114001044', 'Dani Kurnia', 'L', 'Jakarta', '2012-03-11', 14, 'SMP', '2024/2025', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-2 (Tingkat Menengah)', 'Qurtuba Jilid 5', 10, 1.5, 4, 5, NULL, 'Ibu Aminah', '081284000044', 'Jakarta', '2024-07-15', 'Keluar'),
-(45, '45', '0114001045', 'Rizky Hidayat', 'L', 'Tangerang', '2012-06-05', 14, 'SMP', '2024/2025', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-2 (Tingkat Menengah)', 'Qurtuba Jilid 5', 10, 2.0, 4, 5, NULL, 'Bpk. Hidayat', '081284000045', 'Tangerang', '2024-07-15', 'Keluar'),
+(43, '43', '0114001043', 'Arif Rahman', 'L', 'Bekasi', '2012-01-30', 14, 'SMP', '2024/2025', 'Tahfidz Lanjutan', 'Kelompok Musyrif Ust. Salman Al-Farisi (Tahfidz Lanjutan C)', 'Tahun ke-2 (Tingkat Menengah)', 'Qurthuba Jilid 6', 10, 2.0, 3, 4, NULL, 'Bpk. Rahman', '081284000043', 'Bekasi', '2024-07-15', 'Berhenti'),
+(44, '44', '0114001044', 'Dani Kurnia', 'L', 'Jakarta', '2012-03-11', 14, 'SMP', '2024/2025', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-2 (Tingkat Menengah)', 'Qurthuba Jilid 5', 10, 1.5, 4, 5, NULL, 'Ibu Aminah', '081284000044', 'Jakarta', '2024-07-15', 'Berhenti'),
+(45, '45', '0114001045', 'Rizky Hidayat', 'L', 'Tangerang', '2012-06-05', 14, 'SMP', '2024/2025', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-2 (Tingkat Menengah)', 'Qurthuba Jilid 5', 10, 2.0, 4, 5, NULL, 'Bpk. Hidayat', '081284000045', 'Tangerang', '2024-07-15', 'Berhenti'),
 
 -- Angkatan 2025/2026 (13 Santri: 11 Aktif Tahsin Dasar, 2 Keluar)
-(46, '46', '0125001046', 'Naufal Dzakwan Hakim', 'L', 'Bekasi', '2013-09-03', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurtuba Jilid 6', 5, 2.5, 4, 5, 3, 'Bpk. H. Sulaiman', '081210000003', 'Jl. Kebagusan Raya No. 10', '2025-07-15', 'Aktif'),
-(47, '47', '0125001047', 'Muadz bin Jabal Saputra', 'L', 'Depok', '2013-01-05', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurtuba Jilid 5', 5, 2.0, 4, 5, NULL, 'Ibu Eko Saputra', '081285000047', 'Mampang IV', '2025-07-15', 'Aktif'),
-(48, '48', '0125001048', 'Anas bin Malik Wijaya', 'L', 'Jakarta', '2013-04-12', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurtuba Jilid 6', 5, 2.0, 4, 5, NULL, 'Bpk. Hendro Wijaya', '081285000048', 'Pancoran Timur', '2025-07-15', 'Aktif'),
-(49, '49', '0125001049', 'Ammar bin Yasir', 'L', 'Bekasi', '2013-11-02', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurtuba Jilid 4', 3, 1.5, 4, 5, NULL, 'Bpk. Yasser Arafat', '081285000049', 'Kampung Melayu', '2025-07-15', 'Aktif'),
-(50, '50', '0125001050', 'Haritsah Syuhada', 'L', 'Jakarta', '2013-02-25', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurtuba Jilid 5', 5, 2.0, 4, 5, NULL, 'Bpk. Syamsul Maarif', '081285000050', 'Casablanca', '2025-07-15', 'Aktif'),
-(51, '51', '0125001051', 'Syifa Khoirunnisa', 'P', 'Bogor', '2013-08-29', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurtuba Jilid 6', 5, 3.0, 5, 12, NULL, 'Bpk. Dedi Kurniawan', '081285000051', 'Ciganjur', '2025-07-15', 'Aktif'),
-(52, '52', '0125001052', 'Aqila Mufidah Zahra', 'P', 'Tangerang', '2014-01-14', 12, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurtuba Jilid 5', 3, 2.0, 5, 12, NULL, 'Ibu Firmanzah', '081285000052', 'Pondok Labu', '2025-07-15', 'Aktif'),
-(53, '53', '0125001053', 'Shafiyyah Huyay', 'P', 'Bekasi', '2013-12-19', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurtuba Jilid 4', 3, 1.5, 5, 12, NULL, 'Bpk. Agus Salim', '081285000053', 'Senopati', '2025-07-15', 'Aktif'),
+(46, '46', '0125001046', 'Naufal Dzakwan Hakim', 'L', 'Bekasi', '2013-09-03', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurthuba Jilid 6', 5, 2.5, 4, 5, 5, 'Bpk. Lukmanul Hakim', '081285000046', 'Jl. Kebagusan Raya No. 10', '2025-07-15', 'Aktif'),
+(47, '47', '0125001047', 'Muadz bin Jabal Saputra', 'L', 'Depok', '2013-01-05', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurthuba Jilid 5', 5, 2.0, 4, 5, NULL, 'Ibu Eko Saputra', '081285000047', 'Mampang IV', '2025-07-15', 'Aktif'),
+(48, '48', '0125001048', 'Anas bin Malik Wijaya', 'L', 'Jakarta', '2013-04-12', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurthuba Jilid 6', 5, 2.0, 4, 5, NULL, 'Bpk. Hendro Wijaya', '081285000048', 'Pancoran Timur', '2025-07-15', 'Aktif'),
+(49, '49', '0125001049', 'Ammar bin Yasir', 'L', 'Bekasi', '2013-11-02', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurthuba Jilid 4', 3, 1.5, 4, 5, NULL, 'Bpk. Yasser Arafat', '081285000049', 'Kampung Melayu', '2025-07-15', 'Aktif'),
+(50, '50', '0125001050', 'Haritsah Syuhada', 'L', 'Jakarta', '2013-02-25', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Zaid bin Tsabit (Tahsin Dasar A)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurthuba Jilid 5', 5, 2.0, 4, 5, NULL, 'Bpk. Syamsul Maarif', '081285000050', 'Casablanca', '2025-07-15', 'Aktif'),
+(51, '51', '0125001051', 'Syifa Khoirunnisa', 'P', 'Bogor', '2013-08-29', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurthuba Jilid 6', 5, 3.0, 5, 12, NULL, 'Bpk. Dedi Kurniawan', '081285000051', 'Ciganjur', '2025-07-15', 'Aktif'),
+(52, '52', '0125001052', 'Aqila Mufidah Zahra', 'P', 'Tangerang', '2014-01-14', 12, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurthuba Jilid 5', 3, 2.0, 5, 12, NULL, 'Ibu Firmanzah', '081285000052', 'Pondok Labu', '2025-07-15', 'Aktif'),
+(53, '53', '0125001053', 'Shafiyyah Huyay', 'P', 'Bekasi', '2013-12-19', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurthuba Jilid 4', 3, 1.5, 5, 12, NULL, 'Bpk. Agus Salim', '081285000053', 'Senopati', '2025-07-15', 'Aktif'),
 (54, '54', '0125001054', 'Ummu Sulaim Rumaisya', 'P', 'Jakarta', '2013-05-08', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Tahun ke-1 (Tingkat Dasar)', 'Iqra / Pra-Tahsin Dasar', 3, 1.0, 5, 6, NULL, 'Bpk. Ahmad', '081285000054', 'Blok M', '2025-07-15', 'Aktif'),
 (55, '55', '0125001055', 'Qonita Hafizhah Zahirah', 'P', 'Bogor', '2013-02-02', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Tahun ke-1 (Tingkat Dasar)', 'Al-Qur''an / Gharib', 5, 4.0, 5, 6, NULL, 'Bpk. Ibrahim Khalil', '081285000055', 'Dharmawangsa', '2025-07-15', 'Aktif'),
 (56, '56', '0125001056', 'Bilal Al-Ghifari', 'L', 'Jakarta', '2014-03-10', 12, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Tahun ke-1 (Tingkat Dasar)', 'Iqra / Pra-Tahsin Dasar', 3, 0.5, 5, 6, NULL, 'Ibu Siti Aminah', '081285000056', 'Pasar Minggu', '2025-07-15', 'Aktif'),
-(57, '57', '0125001057', 'Faris Al-Ghazi', 'L', 'Depok', '2013-07-19', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Tahun ke-1 (Tingkat Dasar)', 'Iqra / Pra-Tahsin Dasar', 3, 0.5, 5, 6, NULL, 'Bpk. Ghazi', '081285000057', 'Depok', '2025-07-15', 'Keluar'),
-(58, '58', '0125001058', 'Hafizh Al-Mubarok', 'L', 'Bogor', '2013-11-23', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurtuba Jilid 3', 3, 1.0, 5, 6, NULL, 'Bpk. Mubarok', '081285000058', 'Bogor', '2025-07-15', 'Keluar');
+(57, '57', '0125001057', 'Faris Al-Ghazi', 'L', 'Depok', '2013-07-19', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Tahun ke-1 (Tingkat Dasar)', 'Iqra / Pra-Tahsin Dasar', 3, 0.5, 5, 6, NULL, 'Bpk. Ghazi', '081285000057', 'Depok', '2025-07-15', 'Berhenti'),
+(58, '58', '0125001058', 'Hafizh Al-Mubarok', 'L', 'Bogor', '2013-11-23', 13, 'SMP', '2025/2026', 'Tahsin Dasar', 'Kelompok Musyrif Ust. Hamzah Fansuri (Tahsin Dasar B)', 'Tahun ke-1 (Tingkat Dasar)', 'Qurthuba Jilid 3', 3, 1.0, 5, 6, NULL, 'Bpk. Mubarok', '081285000058', 'Bogor', '2025-07-15', 'Berhenti');
 
 -- ----------------------------------------------------------------------------
 -- 6. TABEL TARGET TAHFIDZ
@@ -282,7 +303,7 @@ CREATE TABLE `setoran_tahfidz` (
   `nilai_kelancaran` INT NOT NULL DEFAULT 90,
   `nilai_tajwid` INT NOT NULL DEFAULT 90,
   `nilai_makhraj` INT NOT NULL DEFAULT 90,
-  `predikat` ENUM('Mumtaz','Jayyid Jiddan','Jayyid','Maqbul','Rosib') NOT NULL DEFAULT 'Mumtaz',
+  `predikat` VARCHAR(30) NOT NULL DEFAULT 'Mumtaz',
   `catatan` TEXT DEFAULT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT `fk_setoran_tahfidz_santri` FOREIGN KEY (`santri_id`) REFERENCES `santri`(`id`) ON DELETE CASCADE,
@@ -296,7 +317,7 @@ INSERT INTO `setoran_tahfidz` (`santri_id`, `pengajar_id`, `tanggal`, `jenis_set
 (19, 1, CURDATE(), 'Evaluasi Tertutup 10 Halaman', 9, 'Al-A''raf', 88, 'Al-A''raf', 170, 10.0, 150, 95, 95, 94, 'Mumtaz', 'Lulus Evaluasi Tertutup 10 Halaman bersama Musyrif'),
 (20, 1, CURDATE(), 'Ujian Tasmi 5 Juz', 25, 'Juz 21', 1, 'Juz 25', 100, 100.0, 1500, 96, 96, 97, 'Mumtaz', 'Ujian Tasmi 5 Juz sekali duduk bersama Mudir Ust. Ridwan'),
 (31, 11, CURDATE(), 'Ziyadah', 22, 'Al-Ahzab', 1, 'Al-Ahzab', 30, 4.0, 60, 92, 91, 93, 'Mumtaz', 'Bacaan tartil dan makhraj sangat baik'),
-(46, 5, CURDATE(), 'Tahsin Dasar', 30, 'Qurtuba Jilid 6 Hal 18', 1, 'Qurtuba Jilid 6 Hal 19', 15, 2.0, 30, 89, 90, 88, 'Jayyid Jiddan', 'Perbaikan makhraj dan mad wajib muttashil');
+(46, 5, CURDATE(), 'Tahsin Dasar', 30, 'Qurthuba Jilid 6 Hal 18', 1, 'Qurthuba Jilid 6 Hal 19', 15, 2.0, 30, 89, 90, 88, 'Jayyid Jiddan', 'Perbaikan makhraj dan mad wajib muttashil');
 
 -- ----------------------------------------------------------------------------
 -- 8. TABEL EVALUASI TERTUTUP 10 HALAMAN & TASMI' 5 JUZ
@@ -335,7 +356,7 @@ CREATE TABLE `setoran_tahsin` (
   `santri_id` INT NOT NULL,
   `pengajar_id` INT NOT NULL,
   `tanggal` DATE NOT NULL,
-  `metode_jilid` VARCHAR(60) NOT NULL DEFAULT 'Qurtuba Jilid 1',
+  `metode_jilid` VARCHAR(60) NOT NULL DEFAULT 'Qurthuba Jilid 1',
   `halaman` VARCHAR(20) NOT NULL,
   `baris` VARCHAR(20) DEFAULT '1-15',
   `nilai_makhraj` INT NOT NULL DEFAULT 85,
@@ -349,7 +370,7 @@ CREATE TABLE `setoran_tahsin` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `setoran_tahsin` (`santri_id`, `pengajar_id`, `tanggal`, `metode_jilid`, `halaman`, `baris`, `nilai_makhraj`, `nilai_mad`, `nilai_ghunnah`, `predikat`, `catatan`) VALUES
-(46, 5, CURDATE(), 'Qurtuba Jilid 6', '18', '1-15', 89, 90, 88, 'Lancar', 'Siap diajukan ujian kenaikan ke Al-Qur''an'),
+(46, 5, CURDATE(), 'Qurthuba Jilid 6', '18', '1-15', 89, 90, 88, 'Lancar', 'Siap diajukan ujian kenaikan ke Al-Qur''an'),
 (54, 6, CURDATE(), 'Iqra / Pra-Tahsin Dasar', '22', '1-12', 84, 83, 85, 'Lancar', 'Perbaikan makhraj huruf ain dan ha');
 
 -- ----------------------------------------------------------------------------
@@ -376,7 +397,7 @@ CREATE TABLE `ujian_tahsin` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `ujian_tahsin` (`santri_id`, `penguji_id`, `tanggal_ujian`, `jilid_asal`, `jilid_tujuan`, `nilai_makharijul_huruf`, `nilai_shifatul_huruf`, `nilai_ahkamul_huruf`, `nilai_mad_waqaf`, `nilai_rata_rata`, `keputusan`, `catatan`) VALUES
-(46, 5, CURDATE(), 'Qurtuba Jilid 6', 'Al-Qur''an / Tajwid', 90, 88, 89, 91, 89.50, 'Naik Jilid', 'Selamat naik ke tingkat Al-Qur''an dan Gharib');
+(46, 5, CURDATE(), 'Qurthuba Jilid 6', 'Al-Qur''an / Tajwid', 90, 88, 89, 91, 89.50, 'Naik Jilid', 'Selamat naik ke tingkat Al-Qur''an dan Gharib');
 
 -- ----------------------------------------------------------------------------
 -- 11. TABEL MASTER MUTABAAH YAUMIYAH (22 Butir Amalan: 03.00 - 21.00 WIB)
@@ -542,6 +563,7 @@ CREATE TABLE `rapor_semester` (
   `pengajar_id` INT NOT NULL,
   `semester` ENUM('Ganjil','Genap') NOT NULL DEFAULT 'Genap',
   `tahun_ajaran` VARCHAR(20) NOT NULL DEFAULT '2025/2026',
+  `periode_laporan` VARCHAR(80) DEFAULT NULL,
   `total_hafalan_juz` DECIMAL(4,1) NOT NULL DEFAULT 1.0,
   `capaian_ziyadah_halaman` INT NOT NULL DEFAULT 20,
   `nilai_tahfidz` DECIMAL(5,2) NOT NULL DEFAULT 90.00,
@@ -554,7 +576,9 @@ CREATE TABLE `rapor_semester` (
   `jumlah_alpa` INT NOT NULL DEFAULT 0,
   `total_poin_pelanggaran` INT NOT NULL DEFAULT 0,
   `catatan_muhaffizh` TEXT DEFAULT NULL,
+  `saran_orang_tua` TEXT DEFAULT NULL,
   `catatan_mudir` TEXT DEFAULT NULL,
+  `detail_penilaian_json` LONGTEXT DEFAULT NULL,
   `status_publikasi` ENUM('Draft','Terbit') NOT NULL DEFAULT 'Terbit',
   `tanggal_terbit` DATE DEFAULT NULL,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -562,9 +586,9 @@ CREATE TABLE `rapor_semester` (
   CONSTRAINT `fk_rapor_pengajar` FOREIGN KEY (`pengajar_id`) REFERENCES `pengajar`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `rapor_semester` (`santri_id`, `pengajar_id`, `semester`, `tahun_ajaran`, `total_hafalan_juz`, `capaian_ziyadah_halaman`, `nilai_tahfidz`, `nilai_tahsin`, `nilai_mutabaah`, `nilai_akhlak`, `jumlah_hadir`, `jumlah_sakit`, `jumlah_izin`, `jumlah_alpa`, `total_poin_pelanggaran`, `catatan_muhaffizh`, `catatan_mudir`, `status_publikasi`, `tanggal_terbit`) VALUES
-(19, 2, 'Genap', '2025/2026', 22.0, 42, 95.00, 94.00, 96.50, 'A', 120, 0, 1, 0, 0, 'Alhamdulillah ananda Al-Fatih istiqamah dalam setoran ziyadah Subuh, murajaah, serta hafalan hadis.', 'Pertahankan mutqin hafalan 22 juz dan adab mulia sebagai santri teladan Rumah Qur''an Qurtuba.', 'Terbit', CURDATE()),
-(31, 11, 'Genap', '2025/2026', 8.5, 28, 92.50, 93.00, 94.00, 'A', 118, 1, 0, 0, 0, 'Perkembangan hafalan dan adab sangat baik selama tahun ke-2.', 'Teruskan semangat menuju target 15 juz.', 'Terbit', CURDATE());
+INSERT INTO `rapor_semester` (`santri_id`, `pengajar_id`, `semester`, `tahun_ajaran`, `periode_laporan`, `total_hafalan_juz`, `capaian_ziyadah_halaman`, `nilai_tahfidz`, `nilai_tahsin`, `nilai_mutabaah`, `nilai_akhlak`, `jumlah_hadir`, `jumlah_sakit`, `jumlah_izin`, `jumlah_alpa`, `total_poin_pelanggaran`, `catatan_muhaffizh`, `saran_orang_tua`, `catatan_mudir`, `status_publikasi`, `tanggal_terbit`) VALUES
+(19, 2, 'Ganjil', '2025/2026', 'Juli – Desember 2025', 22.0, 42, 95.00, 94.00, 96.50, 'A', 120, 0, 1, 0, 0, 'Alhamdulillah ananda Muhammad Al-Fatih istiqamah dalam setoran ziyadah Subuh, muraja''ah harian, serta memiliki kecepatan dan ketepatan talaqqi yang sangat baik. Sebaiknya semester depan fokus menjaga kemutqinan 22 juz sambil menuntaskan target ziyadah berikutnya.', 'Mohon bantuan dan doa dari orang tua ananda agar senantiasa mengingatkan serta menyemangati ananda dalam menjaga tilawah dan muraja''ah hariannya dengan baik dan maksimal.', 'Pertahankan mutqin hafalan 22 juz dan adab mulia sebagai santri teladan Rumah Qur''an Qurthuba.', 'Terbit', CURDATE()),
+(31, 11, 'Ganjil', '2025/2026', 'Juli – Desember 2025', 8.5, 28, 92.50, 93.00, 94.00, 'A', 118, 1, 0, 0, 0, 'Alhamdulillah ananda memiliki potensi yang sangat baik dalam menghafal Al-Qur''an, tajwid serta makharijul huruf semakin rapi dan terjaga selama halaqah berlangsung.', 'Mohon dukungan orang tua/wali untuk terus memberikan motivasi agar ananda dapat mencapai target hafalan bulanannya secara konsisten dan seimbang antara sekolah serta kegiatan pesantren.', 'Teruskan semangat menuju target 15 juz.', 'Terbit', CURDATE());
 
 -- ----------------------------------------------------------------------------
 -- 17. VIEW KOMPATIBILITAS CLASS DIAGRAM (tb_*)

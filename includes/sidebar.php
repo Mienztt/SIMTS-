@@ -1,7 +1,7 @@
 <?php
 /**
  * FILE: includes/sidebar.php
- * Sidebar Navigasi Kiri SIMTS - Rumah Qur'an Qurtuba (Struktur Modular)
+ * Sidebar Navigasi Kiri SIMS - Rumah Qur'an Qurthuba (Struktur Modular)
  */
 $current_page = basename($_SERVER['PHP_SELF']);
 $role         = $_SESSION['role'] ?? 'admin';
@@ -14,7 +14,7 @@ if (!function_exists('is_group_active')) {
 }
 
 $grp_master      = ['santri.php', 'pengajar.php'];
-$grp_tahfidz     = ['target_tahfidz.php', 'setoran_tahfidz.php', 'ujian_tasmi.php'];
+$grp_tahfidz     = ['target_tahfidz.php', 'setoran_ziyadah.php', 'setoran_murajaah.php', 'ujian_tasmi.php'];
 $grp_tahsin      = ['setoran_tahsin.php', 'ujian_tahsin.php'];
 $grp_mutabaah    = ['master_mutabaah.php', 'mutabaah_santri.php'];
 $grp_laporan     = ['evaluasi_tahfidz.php'];
@@ -29,13 +29,21 @@ $tab_pres   = $_GET['tab'] ?? 'input';
 <!-- Overlay Gelap untuk Sidebar Mobile -->
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-<!-- SIDEBAR KIRI (#0b2220, width: 250px) -->
+<!-- SIDEBAR KIRI (#0b2220, width: 274px) -->
 <aside class="simts-sidebar" id="simtsSidebar">
     <a href="<?= e(base_url('index.php')) ?>" class="sidebar-brand">
-        <div class="sidebar-brand-title">SIMTS</div>
-        <div class="sidebar-brand-subtitle">
-            <span class="cursive-gold">All in One</span>
-            ISLAMIC SCHOOL MANAGEMENT SYSTEM
+        <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
+            <div style="width:46px;height:46px;background:#ffffff;border-radius:11px;padding:4px;border:2px solid #c5a880;box-shadow:0 4px 12px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <img src="<?= e(logo_lembaga_url()) ?>" alt="Logo Rumah Qur'an Qurthuba" style="width:100%;height:100%;object-fit:contain;">
+            </div>
+            <div class="text-start">
+                <div class="sidebar-brand-title" style="font-size:1.85rem;line-height:1;">SIMS</div>
+                <div style="font-size:0.68rem;font-weight:700;color:#fde047;letter-spacing:0.6px;margin-top:2px;">RUMAH QUR'AN QURTHUBA</div>
+            </div>
+        </div>
+        <div class="sidebar-brand-subtitle mt-1">
+            <span class="cursive-gold" style="font-size:1.15rem;">All in One</span>
+            SANTRI MANAGEMENT SYSTEM
         </div>
     </a>
 
@@ -117,9 +125,15 @@ $tab_pres   = $_GET['tab'] ?? 'input';
                             </a>
                         </li>
                         <li>
-                            <a href="<?= e(base_url('modules/tahfidz/setoran_tahfidz.php')) ?>" class="sidebar-sublink <?= ($current_page === 'setoran_tahfidz.php') ? 'active' : '' ?>">
+                            <a href="<?= e(base_url('modules/tahfidz/setoran_ziyadah.php')) ?>" class="sidebar-sublink <?= ($current_page === 'setoran_ziyadah.php') ? 'active' : '' ?>">
                                 <i class="fa-solid fa-circle"></i>
-                                <span>Setoran Ziyadah &amp; Muraja'ah</span>
+                                <span>Setoran Ziyadah</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="<?= e(base_url('modules/tahfidz/setoran_murajaah.php')) ?>" class="sidebar-sublink <?= ($current_page === 'setoran_murajaah.php') ? 'active' : '' ?>">
+                                <i class="fa-solid fa-circle"></i>
+                                <span>Setoran Muraja'ah</span>
                             </a>
                         </li>
                         <li>

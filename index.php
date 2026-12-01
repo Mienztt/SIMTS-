@@ -1,7 +1,7 @@
 <?php
 /**
  * FILE: index.php
- * Halaman Home Dashboard SIMTS - Rumah Qur'an Qurtuba (Desain Visual SIATA + Panel Monitoring Orang Tua Santri)
+ * Halaman Home Dashboard SIMS (Sistem Informasi Manajemen Santri) - Rumah Qur'an Qurthuba
  */
 require_once __DIR__ . '/config/koneksi.php';
 cek_login();
@@ -10,9 +10,15 @@ $page_title = 'Dashboard';
 $role       = $_SESSION['role'] ?? 'admin';
 $user_id    = (int) ($_SESSION['user_id'] ?? 0);
 
+// Khusus Role Orang Tua Santri: Tampilkan Portal Sederhana Ramah Orang Tua (1 Akun = 1 Anak)
+if ($role === 'orang_tua') {
+    require __DIR__ . '/includes/portal_orang_tua.php';
+    exit;
+}
+
 // Ambil 4 Statistik Angka secara Dinamis dari Database
 $jml_santri_aktif  = hitung_total($conn, "SELECT COUNT(*) FROM santri WHERE status_santri = 'Aktif'", 31);
-$jml_santri_alumni = hitung_total($conn, "SELECT COUNT(*) FROM santri WHERE status_santri = 'Alumni'", 6);
+$jml_santri_alumni = hitung_total($conn, "SELECT COUNT(*) FROM santri WHERE status_santri IN ('Lulus', 'Alumni')", 6);
 $jml_asatidzah     = hitung_total($conn, "SELECT COUNT(*) FROM pengajar WHERE status = 'Aktif'", 15);
 $jml_lembaga       = hitung_total($conn, "SELECT COUNT(*) FROM lembaga", 1);
 
@@ -20,8 +26,8 @@ $jml_lembaga       = hitung_total($conn, "SELECT COUNT(*) FROM lembaga", 1);
 $rekap_angkatan = [];
 $sql_angk = "SELECT tahun_angkatan,
                     COUNT(*) AS jml_masuk,
-                    SUM(CASE WHEN status_santri = 'Alumni' THEN 1 ELSE 0 END) AS jml_alumni,
-                    SUM(CASE WHEN status_santri = 'Keluar' THEN 1 ELSE 0 END) AS jml_keluar,
+                    SUM(CASE WHEN status_santri IN ('Lulus', 'Alumni') THEN 1 ELSE 0 END) AS jml_alumni,
+                    SUM(CASE WHEN status_santri NOT IN ('Aktif', 'Lulus', 'Alumni') THEN 1 ELSE 0 END) AS jml_keluar,
                     SUM(CASE WHEN status_santri = 'Aktif' THEN 1 ELSE 0 END) AS jml_aktif
              FROM santri
              GROUP BY tahun_angkatan
@@ -68,10 +74,10 @@ include __DIR__ . '/includes/sidebar.php';
 
     .siata-slide-item {
         position: relative;
-        min-height: 235px;
+        min-height: 265px;
         background: linear-gradient(120deg, #0b2220 0%, #133c38 55%, #1d5650 100%);
         color: #ffffff;
-        padding: 32px 48px;
+        padding: 40px 56px;
         display: flex;
         align-items: center;
         overflow: hidden;
@@ -93,19 +99,19 @@ include __DIR__ . '/includes/sidebar.php';
     }
 
     .banner-title {
-        font-size: 1.55rem;
+        font-size: 1.85rem;
         font-weight: 700;
         color: #ffffff;
-        margin-bottom: 12px;
-        letter-spacing: 0.3px;
+        margin-bottom: 14px;
+        letter-spacing: 0.2px;
     }
 
     .banner-quote {
-        font-size: 0.94rem;
-        line-height: 1.7;
+        font-size: 1.05rem;
+        line-height: 1.75;
         color: #e2e8f0;
         margin-bottom: 0;
-        max-width: 680px;
+        max-width: 740px;
     }
 
     .banner-quote strong {
@@ -178,11 +184,11 @@ include __DIR__ . '/includes/sidebar.php';
        ======================================================================== */
     .quick-menu-card {
         background: #ffffff;
-        border-radius: 10px;
-        padding: 30px 20px;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-        border: 1px solid #e9eef3;
-        margin-bottom: 22px;
+        border-radius: 12px;
+        padding: 36px 28px;
+        box-shadow: 0 3px 14px rgba(15, 23, 42, 0.04);
+        border: 1px solid #e2e8f0;
+        margin-bottom: 26px;
     }
 
     .quick-menu-item {
@@ -190,9 +196,9 @@ include __DIR__ . '/includes/sidebar.php';
         flex-direction: column;
         align-items: center;
         text-decoration: none;
-        color: #334155;
-        padding: 8px 6px;
-        border-radius: 10px;
+        color: #1e293b;
+        padding: 12px 10px;
+        border-radius: 12px;
         transition: transform 0.2s ease;
     }
 
@@ -202,30 +208,30 @@ include __DIR__ . '/includes/sidebar.php';
     }
 
     .quick-icon-circle {
-        width: 65px;
-        height: 65px;
+        width: 78px;
+        height: 78px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         color: #ffffff;
-        font-size: 1.55rem;
-        margin-bottom: 10px;
-        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
+        font-size: 1.85rem;
+        margin-bottom: 13px;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.13);
         transition: box-shadow 0.2s ease, filter 0.2s ease;
     }
 
     .quick-menu-item:hover .quick-icon-circle {
         filter: brightness(1.06);
-        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
     }
 
     .quick-menu-label {
-        font-size: 0.82rem;
-        font-weight: 500;
-        color: #475569;
+        font-size: 0.96rem;
+        font-weight: 600;
+        color: #334155;
         text-align: center;
-        line-height: 1.3;
+        line-height: 1.35;
     }
 
     .bg-lime-siata    { background-color: #8cc63f; }
@@ -242,11 +248,11 @@ include __DIR__ . '/includes/sidebar.php';
        ======================================================================== */
     .stat-card-siata {
         background: #ffffff;
-        border-radius: 10px;
-        padding: 24px 18px;
+        border-radius: 12px;
+        padding: 30px 22px;
         text-align: center;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-        border: 1px solid #e9eef3;
+        box-shadow: 0 3px 14px rgba(15, 23, 42, 0.04);
+        border: 1px solid #e2e8f0;
         height: 100%;
         transition: transform 0.2s ease;
     }
@@ -256,17 +262,17 @@ include __DIR__ . '/includes/sidebar.php';
     }
 
     .stat-number {
-        font-size: 2.3rem;
-        font-weight: 700;
+        font-size: 2.75rem;
+        font-weight: 800;
         color: #334155;
         line-height: 1.15;
         margin-bottom: 6px;
     }
 
     .stat-label {
-        font-size: 0.85rem;
-        font-weight: 500;
-        color: #64748b;
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: #475569;
     }
 
     @media (max-width: 767.98px) {
@@ -395,9 +401,27 @@ include __DIR__ . '/includes/sidebar.php';
                             <div class="polaroid-stack">
                                 <div class="polaroid-card-back"></div>
                                 <div class="polaroid-card-front">
-                                    <div class="polaroid-img-box">
-                                        <i class="fa-solid fa-book-quran"></i>
-                                        <span class="polaroid-caption">Al-Qur'anul Karim</span>
+                                    <div class="polaroid-img-box" style="background:radial-gradient(circle at 50% 35%, #1e5c54 0%, #0b2623 100%);">
+                                        <svg viewBox="0 0 120 88" width="108" height="80" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:4px;">
+                                            <defs>
+                                                <linearGradient id="pGold1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                    <stop offset="0%" stop-color="#fde68a"/>
+                                                    <stop offset="100%" stop-color="#c59b5f"/>
+                                                </linearGradient>
+                                            </defs>
+                                            <circle cx="60" cy="42" r="36" fill="none" stroke="url(#pGold1)" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"/>
+                                            <path d="M22,26 C36,21 48,24 60,31 C72,24 84,21 98,26 L98,60 C84,55 72,58 60,65 C48,58 36,55 22,60 Z"
+                                                  fill="#ffffff" stroke="url(#pGold1)" stroke-width="2.6" stroke-linejoin="round"/>
+                                            <line x1="60" y1="31" x2="60" y2="65" stroke="url(#pGold1)" stroke-width="2.2"/>
+                                            <line x1="30" y1="36" x2="52" y2="39" stroke="#145345" stroke-width="2" stroke-linecap="round"/>
+                                            <line x1="30" y1="43" x2="52" y2="46" stroke="#c59b5f" stroke-width="2" stroke-linecap="round"/>
+                                            <line x1="30" y1="50" x2="52" y2="53" stroke="#145345" stroke-width="2" stroke-linecap="round"/>
+                                            <line x1="90" y1="36" x2="68" y2="39" stroke="#145345" stroke-width="2" stroke-linecap="round"/>
+                                            <line x1="90" y1="43" x2="68" y2="46" stroke="#c59b5f" stroke-width="2" stroke-linecap="round"/>
+                                            <line x1="90" y1="50" x2="68" y2="53" stroke="#145345" stroke-width="2" stroke-linecap="round"/>
+                                            <path d="M28,67 L92,83 M92,67 L28,83" stroke="url(#pGold1)" stroke-width="4.2" stroke-linecap="round"/>
+                                        </svg>
+                                        <span class="polaroid-caption" style="color:#fde68a;font-weight:800;">Al-Qur'anul Karim</span>
                                     </div>
                                 </div>
                             </div>
@@ -423,9 +447,15 @@ include __DIR__ . '/includes/sidebar.php';
                             <div class="polaroid-stack">
                                 <div class="polaroid-card-back"></div>
                                 <div class="polaroid-card-front">
-                                    <div class="polaroid-img-box">
-                                        <i class="fa-solid fa-mosque"></i>
-                                        <span class="polaroid-caption">Rumah Qur'an Qurtuba</span>
+                                    <div class="polaroid-img-box" style="background:radial-gradient(circle at 50% 35%, #1e5c54 0%, #0b2623 100%);">
+                                        <svg viewBox="0 0 120 88" width="108" height="80" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:4px;">
+                                            <polygon points="60,6 98,27 98,67 60,84 22,67 22,27" fill="none" stroke="#f3d092" stroke-width="2.5"/>
+                                            <path d="M40,52 C40,36 60,24 60,24 C60,24 80,36 80,52 Z" fill="#f3d092"/>
+                                            <rect x="34" y="52" width="52" height="18" rx="2" fill="#ffffff"/>
+                                            <path d="M54,70 L54,58 A6,6 0 0,1 66,58 L66,70 Z" fill="#145345"/>
+                                            <circle cx="60" cy="18" r="3" fill="#fde68a"/>
+                                        </svg>
+                                        <span class="polaroid-caption" style="color:#fde68a;font-weight:800;">Rumah Qur'an Qurthuba</span>
                                     </div>
                                 </div>
                             </div>
@@ -462,11 +492,11 @@ include __DIR__ . '/includes/sidebar.php';
         </div>
 
         <div class="col-6 col-md-3">
-            <a href="modules/tahfidz/setoran_tahfidz.php" class="quick-menu-item">
+            <a href="modules/tahfidz/setoran_ziyadah.php" class="quick-menu-item">
                 <div class="quick-icon-circle bg-orange-siata">
                     <i class="fa-solid fa-star-and-crescent"></i>
                 </div>
-                <span class="quick-menu-label">Hafalan Hari Ini</span>
+                <span class="quick-menu-label">Setoran Ziyadah</span>
             </a>
         </div>
 
@@ -570,8 +600,8 @@ include __DIR__ . '/includes/sidebar.php';
                 <h6><i class="fa-solid fa-layer-group"></i> Rekapitulasi Santri Lintas Angkatan (2021–2026)</h6>
                 <span class="badge bg-warning text-dark">Beasiswa Penuh 3 Tahun</span>
             </div>
-            <div class="p-3 table-responsive">
-                <table class="table table-sm table-hover table-bordered align-middle mb-0" style="font-size:0.82rem;">
+            <div class="p-4 table-responsive">
+                <table class="table table-hover table-bordered align-middle mb-0" style="font-size:0.93rem;">
                     <thead class="table-light">
                         <tr>
                             <th>Angkatan / Tahun Masuk</th>
@@ -630,8 +660,8 @@ include __DIR__ . '/includes/sidebar.php';
                 <h6><i class="fa-solid fa-clock"></i> Jadwal 7 Sesi Kegiatan Harian (03.00 – 21.00 WIB)</h6>
                 <span class="badge bg-light text-dark">Asrama Terpadu</span>
             </div>
-            <div class="p-3 table-responsive">
-                <table class="table table-sm table-hover table-bordered align-middle mb-0" style="font-size:0.8rem;">
+            <div class="p-4 table-responsive">
+                <table class="table table-hover table-bordered align-middle mb-0" style="font-size:0.93rem;">
                     <thead class="table-light">
                         <tr>
                             <th>Sesi</th>

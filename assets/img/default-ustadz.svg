@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150">
+  <rect width="120" height="150" rx="8" fill="#1f5c5e"/>
+  <!-- Jas / Gamis & Koko Putih -->
+  <path d="M14 150 C14 114 35 102 60 102 C85 102 106 114 106 150 Z" fill="#f8fafc"/>
+  <path d="M14 150 C14 118 30 106 46 104 L55 150 Z" fill="#0f292a"/>
+  <path d="M106 150 C106 118 90 106 74 104 L65 150 Z" fill="#0f292a"/>
+  <!-- Leher -->
+  <rect x="49" y="86" width="22" height="20" rx="6" fill="#e5b287"/>
+  <!-- Wajah -->
+  <ellipse cx="60" cy="63" rx="23" ry="26" fill="#f1c29b"/>
+  <!-- Jenggot Tipis Rapi -->
+  <path d="M40 71 C42 89 78 89 80 71 C77 83 43 83 40 71 Z" fill="#27272a" opacity="0.82"/>
+  <!-- Mata & Alis -->
+  <circle cx="51" cy="61" r="2.4" fill="#1e293b"/>
+  <circle cx="69" cy="61" r="2.4" fill="#1e293b"/>
+  <path d="M46 55 Q51 52.5 56 55" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M64 55 Q69 52.5 74 55" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+  <!-- Senyum -->
+  <path d="M54 73 Q60 77 66 73" fill="none" stroke="#7c4a32" stroke-width="2" stroke-linecap="round"/>
+  <!-- Peci Putih / Kopiah -->
+  <path d="M36 48 C36 30 84 30 84 48 L82 52 L38 52 Z" fill="#ffffff"/>
+  <path d="M38 49 Q60 45 82 49" fill="none" stroke="#cbd5e1" stroke-width="1.6"/>
+</svg>

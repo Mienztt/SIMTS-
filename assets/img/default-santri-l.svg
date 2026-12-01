@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150">
+  <rect width="120" height="150" rx="8" fill="#c81e24"/>
+  <!-- Bahu / Baju Koko Putih -->
+  <path d="M16 150 C16 116 36 104 60 104 C84 104 104 116 104 150 Z" fill="#f8fafc"/>
+  <path d="M46 105 L60 124 L74 105" fill="none" stroke="#cbd5e1" stroke-width="3"/>
+  <line x1="60" y1="124" x2="60" y2="150" stroke="#e2e8f0" stroke-width="2.5"/>
+  <!-- Leher -->
+  <rect x="49" y="88" width="22" height="20" rx="6" fill="#eab68c"/>
+  <!-- Wajah -->
+  <ellipse cx="60" cy="64" rx="24" ry="27" fill="#f3c69f"/>
+  <!-- Telinga -->
+  <circle cx="36" cy="66" r="4.5" fill="#eab68c"/>
+  <circle cx="84" cy="66" r="4.5" fill="#eab68c"/>
+  <!-- Mata & Alis -->
+  <circle cx="51" cy="63" r="2.5" fill="#1e293b"/>
+  <circle cx="69" cy="63" r="2.5" fill="#1e293b"/>
+  <path d="M46 57 Q51 54 56 57" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M64 57 Q69 54 74 57" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+  <!-- Senyum -->
+  <path d="M53 76 Q60 81 67 76" fill="none" stroke="#9a5b3c" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Peci Hitam -->
+  <path d="M35 49 C35 31 85 31 85 49 L83 53 L37 53 Z" fill="#18181b"/>
+  <path d="M37 49 Q60 45 83 49" fill="none" stroke="#3f3f46" stroke-width="1.5"/>
+</svg>
