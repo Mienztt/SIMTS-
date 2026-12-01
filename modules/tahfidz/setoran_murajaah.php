@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
 // Daftar Santri, Pengajar, Halaqah & Riwayat Terakhir Santri
 $where_ortu = ($role === 'orang_tua') ? "AND s.id_user_orang_tua = $user_id" : "";
 $list_santri = [];
-$res_s = mysqli_query($conn, "SELECT id, nama_santri, pengajar_id, total_hafalan_juz FROM santri s WHERE status_santri='Aktif' $where_ortu ORDER BY nama_santri ASC");
+$res_s = mysqli_query($conn, "SELECT id, nama_santri, pengajar_id, total_hafalan_juz FROM santri s WHERE status_santri='Aktif' AND kategori_halaqah='Tahfidz Lanjutan' $where_ortu ORDER BY nama_santri ASC");
 while ($r = mysqli_fetch_assoc($res_s)) {
     $list_santri[] = $r;
 }
@@ -413,7 +413,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                                         <select name="santri_id" id="mr_santri" class="form-select" required>
                                             <?php foreach ($list_santri as $s): ?>
                                                 <option value="<?= (int) $s['id'] ?>" data-pengajar="<?= (int) $s['pengajar_id'] ?>">
-                                                    #<?= (int) $s['id'] ?> — <?= e($s['nama_santri']) ?> (<?= (float) $s['total_hafalan_juz'] ?> Juz)
+                                                    <?= e($s['nama_santri']) ?> (<?= (float) $s['total_hafalan_juz'] ?> Juz)
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>

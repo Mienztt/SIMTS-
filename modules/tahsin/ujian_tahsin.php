@@ -13,15 +13,16 @@ $alert_msg  = '';
 $alert_type = 'success';
 
 $daftar_jilid = [
-    'Iqra / Pra-Tahsin Dasar',
-    'Qurthuba Jilid 1',
-    'Qurthuba Jilid 2',
-    'Qurthuba Jilid 3',
-    'Qurthuba Jilid 4',
-    'Qurthuba Jilid 5',
-    'Qurthuba Jilid 6',
-    'Al-Qur\'an / Gharib',
+    'Iqra 1',
+    'Iqra 2',
+    'Iqra 3',
+    'Iqra 4',
+    'Iqra 5',
+    'Iqra 6',
+    'Pelancaran Baca Al-Qur\'an',
+    'Talaqqi Al-Qur\'an',
     'Al-Qur\'an / Tajwid',
+    'Al-Qur\'an / Gharib',
 ];
 
 $nama_lembaga_default = "Rumah Qur'an Qurthuba";
@@ -40,8 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         $santri_id     = (int) ($_POST['santri_id'] ?? 1);
         $penguji_id    = (int) ($_POST['penguji_id'] ?? 1);
         $tanggal_ujian = !empty($_POST['tanggal_ujian']) ? $_POST['tanggal_ujian'] : date('Y-m-d');
-        $jilid_asal    = trim($_POST['jilid_asal'] ?? 'Qurthuba Jilid 1');
-        $jilid_tujuan  = trim($_POST['jilid_tujuan'] ?? 'Qurthuba Jilid 2');
+        $jilid_asal    = trim($_POST['jilid_asal'] ?? 'Iqra 1');
+        $jilid_tujuan  = trim($_POST['jilid_tujuan'] ?? 'Iqra 2');
 
         $n1 = max(0, min(100, (int) ($_POST['nilai_makharijul_huruf'] ?? 88)));
         $n2 = max(0, min(100, (int) ($_POST['nilai_shifatul_huruf'] ?? 86)));
@@ -57,7 +58,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
             mysqli_stmt_bind_param($stmt, 'iisssiiiidss', $santri_id, $penguji_id, $tanggal_ujian, $jilid_asal, $jilid_tujuan, $n1, $n2, $n3, $n4, $nilai_rata_rata, $keputusan, $catatan);
             if (mysqli_stmt_execute($stmt)) {
                 if ($keputusan === 'Naik Jilid') {
-                    $up_s = mysqli_prepare($conn, "UPDATE santri SET jilid_tahsin=? WHERE id=?");
+                    $naik_quran = in_array($jilid_tujuan, ['Talaqqi Al-Qur\'an', 'Al-Qur\'an / Gharib', 'Al-Qur\'an / Tajwid'], true);
+                    if ($naik_quran) {
+                        $up_s = mysqli_prepare($conn, "UPDATE santri SET jilid_tahsin=?, kategori_halaqah='Tahfidz Lanjutan', halaqah_id=2, kelompok_musyrif='Talaqqi Al-Qur\'an (Setoran)' WHERE id=?");
+                    } else {
+                        $up_s = mysqli_prepare($conn, "UPDATE santri SET jilid_tahsin=? WHERE id=?");
+                    }
                     mysqli_stmt_bind_param($up_s, 'si', $jilid_tujuan, $santri_id);
                     mysqli_stmt_execute($up_s);
                     mysqli_stmt_close($up_s);
@@ -73,7 +79,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
             mysqli_stmt_bind_param($stmt, 'iisssiiiidssi', $santri_id, $penguji_id, $tanggal_ujian, $jilid_asal, $jilid_tujuan, $n1, $n2, $n3, $n4, $nilai_rata_rata, $keputusan, $catatan, $id);
             if (mysqli_stmt_execute($stmt)) {
                 if ($keputusan === 'Naik Jilid') {
-                    $up_s = mysqli_prepare($conn, "UPDATE santri SET jilid_tahsin=? WHERE id=?");
+                    $naik_quran = in_array($jilid_tujuan, ['Talaqqi Al-Qur\'an', 'Al-Qur\'an / Gharib', 'Al-Qur\'an / Tajwid'], true);
+                    if ($naik_quran) {
+                        $up_s = mysqli_prepare($conn, "UPDATE santri SET jilid_tahsin=?, kategori_halaqah='Tahfidz Lanjutan', halaqah_id=2, kelompok_musyrif='Talaqqi Al-Qur\'an (Setoran)' WHERE id=?");
+                    } else {
+                        $up_s = mysqli_prepare($conn, "UPDATE santri SET jilid_tahsin=? WHERE id=?");
+                    }
                     mysqli_stmt_bind_param($up_s, 'si', $jilid_tujuan, $santri_id);
                     mysqli_stmt_execute($up_s);
                     mysqli_stmt_close($up_s);
@@ -217,7 +228,7 @@ include __DIR__ . '/../../includes/sidebar.php';
             <div>
                 <div class="siata-kpi-title">Rata-Rata Nilai Ujian</div>
                 <div class="siata-kpi-value" style="color:#236a6e;"><?= $rata_nilai_uj ?></div>
-                <div class="siata-kpi-sub">Makhraj, Shifat, Ahkam &amp; Mad</div>
+                <div class="siata-kpi-sub">Sesuai rubrik Iqra / Al-Qur'an</div>
             </div>
             <div class="siata-kpi-icon" style="background:#fef3c7; color:#d97706;">
                 <i class="fa-solid fa-star"></i>
@@ -393,7 +404,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                                                     <option value="<?= (int) $s['id'] ?>"
                                                             data-pengajar="<?= (int) $s['pengajar_id'] ?>"
                                                             data-jilid="<?= e($s['jilid_tahsin']) ?>">
-                                                        #<?= (int) $s['id'] ?> — <?= e($s['nama_santri']) ?> (Saat ini: <?= e($s['jilid_tahsin']) ?>)
+                                                        <?= e($s['nama_santri']) ?> (Saat ini: <?= e($s['jilid_tahsin']) ?>)
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select>
@@ -431,28 +442,29 @@ include __DIR__ . '/../../includes/sidebar.php';
                             </div>
                         </div>
 
-                        <!-- Card Kanan: Komponen Penilaian & Keputusan Otomatis -->
+                        <!-- Card Kanan: Komponen Penilaian & Keputusan Otomatis (Dinamis per Materi) -->
                         <div class="col-lg-6">
                             <div class="siata-wizard-box">
-                                <div class="siata-wizard-box-header">
-                                    <i class="fa-solid fa-clipboard-check me-2" style="color:#236a6e;"></i>2. Komponen Nilai &amp; Keputusan Kelulusan
+                                <div class="siata-wizard-box-header d-flex justify-content-between align-items-center flex-wrap gap-1">
+                                    <span><i class="fa-solid fa-clipboard-check me-2" style="color:#236a6e;"></i>2. Komponen Nilai &amp; Keputusan Kelulusan</span>
+                                    <span class="badge bg-info-subtle text-dark border" id="utj_rubrik_badge" style="font-size:0.74rem;">Rubrik Penilaian</span>
                                 </div>
                                 <div class="siata-wizard-box-body">
                                     <div class="row g-3">
                                         <div class="col-md-6">
-                                            <label class="form-label">1. Makharijul Huruf (0–100)</label>
+                                            <label class="form-label" id="lbl_utj_n1">1. Pengenalan Huruf Hijaiyah (0–100)</label>
                                             <input type="number" name="nilai_makharijul_huruf" id="utj_n1" class="form-control" value="88" min="0" max="100" required>
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label">2. Shifatul Huruf (0–100)</label>
+                                            <label class="form-label" id="lbl_utj_n2">2. Ketepatan Harakat (0–100)</label>
                                             <input type="number" name="nilai_shifatul_huruf" id="utj_n2" class="form-control" value="86" min="0" max="100" required>
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label">3. Ahkamul Huruf (0–100)</label>
+                                            <label class="form-label" id="lbl_utj_n3">3. Makhraj Dasar (0–100)</label>
                                             <input type="number" name="nilai_ahkamul_huruf" id="utj_n3" class="form-control" value="88" min="0" max="100" required>
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label">4. Mad &amp; Waqaf (0–100)</label>
+                                            <label class="form-label" id="lbl_utj_n4">4. Kelancaran Sambung (0–100)</label>
                                             <input type="number" name="nilai_mad_waqaf" id="utj_n4" class="form-control" value="90" min="0" max="100" required>
                                         </div>
                                         <div class="col-md-5">
@@ -462,13 +474,13 @@ include __DIR__ . '/../../includes/sidebar.php';
                                         <div class="col-md-7">
                                             <label class="form-label">Keputusan Kelulusan</label>
                                             <select name="keputusan" id="utj_keputusan" class="form-select fw-bold">
-                                                <option value="Naik Jilid">Naik Jilid (Lulus &ge; 75)</option>
-                                                <option value="Belum Naik / Mengulang">Belum Naik / Mengulang (&lt; 75)</option>
+                                                <option value="Naik Jilid" id="utj_opt_lulus">Naik Jilid (Lulus &ge; 75)</option>
+                                                <option value="Belum Naik / Mengulang" id="utj_opt_ulang">Belum Naik / Mengulang (&lt; 75)</option>
                                             </select>
                                         </div>
                                         <div class="col-12">
                                             <label class="form-label">Catatan Penguji <span class="text-muted fw-normal">(Opsional)</span></label>
-                                            <textarea name="catatan" id="utj_catatan" class="form-control" rows="2" placeholder="Contoh: Alhamdulillah lulus dengan baik, naik ke jilid berikutnya..."></textarea>
+                                            <textarea name="catatan" id="utj_catatan" class="form-control" rows="2" placeholder="Contoh: Alhamdulillah lulus dengan baik, lanjut ke tingkat berikutnya..."></textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -542,6 +554,59 @@ document.addEventListener('DOMContentLoaded', function () {
         return daftarJilid[daftarJilid.length - 1];
     }
 
+    // Rubrik Penilaian Dinamis sesuai Tingkatan Materi Tahsin
+    function getRubrikTahsin(jilid) {
+        const j = (jilid || '').trim();
+        if (j === 'Iqra 1' || j === 'Iqra 2') {
+            return {
+                badge: 'Iqra 1–2 · KKM 75',
+                kkm: 75,
+                labels: ['Pengenalan Huruf Hijaiyah', 'Ketepatan Harakat', 'Makhraj Dasar', 'Kelancaran Sambung'],
+                lulus: 'Naik Jilid (Lulus ≥ 75)',
+                ulang: 'Belum Naik / Mengulang (< 75)'
+            };
+        }
+        if (j === 'Iqra 3' || j === 'Iqra 4' || j === 'Iqra 5' || j === 'Iqra 6') {
+            return {
+                badge: 'Iqra 3–6 · KKM 78',
+                kkm: 78,
+                labels: ['Mad / Panjang-Pendek', 'Tanwin, Sukun & Tasydid', 'Hukum Nun/Mim & Qalqalah', 'Kelancaran & Ketartilan'],
+                lulus: 'Naik Jilid (Lulus ≥ 78)',
+                ulang: 'Belum Naik / Mengulang (< 78)'
+            };
+        }
+        if (j === "Pelancaran Baca Al-Qur'an") {
+            return {
+                badge: 'Pelancaran Al-Qur\'an · KKM 80',
+                kkm: 80,
+                labels: ['Kelancaran & Tartil', 'Makharijul Huruf', 'Mad & Ghunnah', "Waqaf & Ibtida' Dasar"],
+                lulus: "Naik ke Talaqqi Al-Qur'an (≥ 80)",
+                ulang: 'Belum Naik / Mengulang (< 80)'
+            };
+        }
+        return {
+            badge: "Talaqqi / Tajwid / Gharib · KKM 82",
+            kkm: 82,
+            labels: ['Makharijul Huruf', 'Shifatul Huruf', 'Ahkamul Huruf & Gharib', "Mad, Waqaf & Ibtida'"],
+            lulus: 'Lulus / Naik Tingkat (≥ 82)',
+            ulang: 'Belum Lulus / Mengulang (< 82)'
+        };
+    }
+
+    function applyRubrikTahsin(jilid) {
+        const rb = getRubrikTahsin(jilid);
+        const badge = document.getElementById('utj_rubrik_badge');
+        if (badge) badge.textContent = rb.badge;
+        rb.labels.forEach(function (lbl, idx) {
+            const el = document.getElementById('lbl_utj_n' + (idx + 1));
+            if (el) el.textContent = (idx + 1) + '. ' + lbl + ' (0–100)';
+        });
+        const optL = document.getElementById('utj_opt_lulus');
+        const optU = document.getElementById('utj_opt_ulang');
+        if (optL) optL.textContent = rb.lulus;
+        if (optU) optU.textContent = rb.ulang;
+    }
+
     function autoFillFromSantri() {
         if (!selSantri) return;
         const opt = selSantri.options[selSantri.selectedIndex];
@@ -549,10 +614,12 @@ document.addEventListener('DOMContentLoaded', function () {
             selPenguji.value = opt.dataset.pengajar;
         }
         if (document.getElementById('utj_aksi').value === 'tambah' && opt) {
-            const jAsal = opt.dataset.jilid || 'Qurthuba Jilid 1';
-            selAsal.value   = jAsal;
-            selTujuan.value = autoNextJilid(jAsal);
+            const jAsal = opt.dataset.jilid || 'Iqra 1';
+            selAsal.value   = daftarJilid.includes(jAsal) ? jAsal : 'Iqra 1';
+            selTujuan.value = autoNextJilid(selAsal.value);
         }
+        applyRubrikTahsin(selAsal.value);
+        hitungRataUjianTahsin();
         updateBanner();
     }
 
@@ -560,20 +627,23 @@ document.addEventListener('DOMContentLoaded', function () {
     if (selAsal) {
         selAsal.addEventListener('change', function () {
             selTujuan.value = autoNextJilid(this.value);
+            applyRubrikTahsin(this.value);
+            hitungRataUjianTahsin();
             updateBanner();
         });
     }
     if (selTujuan) selTujuan.addEventListener('change', updateBanner);
 
-    // Kalkulasi otomatis Rata-rata & Keputusan
+    // Kalkulasi otomatis Rata-rata & Keputusan berdasarkan KKM rubrik materi aktif
     function hitungRataUjianTahsin() {
         const n1 = parseFloat(document.getElementById('utj_n1').value) || 0;
         const n2 = parseFloat(document.getElementById('utj_n2').value) || 0;
         const n3 = parseFloat(document.getElementById('utj_n3').value) || 0;
         const n4 = parseFloat(document.getElementById('utj_n4').value) || 0;
         const avg = ((n1 + n2 + n3 + n4) / 4).toFixed(1);
+        const rb = getRubrikTahsin(selAsal ? selAsal.value : '');
         document.getElementById('utj_rata_display').value = avg;
-        document.getElementById('utj_keputusan').value = (parseFloat(avg) >= 75) ? 'Naik Jilid' : 'Belum Naik / Mengulang';
+        document.getElementById('utj_keputusan').value = (parseFloat(avg) >= rb.kkm) ? 'Naik Jilid' : 'Belum Naik / Mengulang';
     }
 
     ['utj_n1', 'utj_n2', 'utj_n3', 'utj_n4'].forEach(function (id) {
@@ -612,6 +682,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('utj_rata_display').value = parseFloat(d.nilai_rata_rata).toFixed(1);
             document.getElementById('utj_keputusan').value = d.keputusan;
             document.getElementById('utj_catatan').value   = d.catatan || '';
+            applyRubrikTahsin(d.jilid_asal);
             updateBanner();
             modalUtj.show();
         });
@@ -634,6 +705,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.btn-print-ujtahsin').forEach(function (btn) {
         btn.addEventListener('click', function () {
             const d = JSON.parse(this.getAttribute('data-ujtahsin'));
+            const rb = getRubrikTahsin(d.jilid_asal);
             const w = window.open('', '_blank', 'width=860,height=650');
             w.document.write(`<!DOCTYPE html><html><head><title>Syahadah Kenaikan Jilid - ${esc(d.nama_santri)}</title>
                 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -642,14 +714,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 <div class="cert-box text-center">
                     <img src="${esc(logoLembaga)}" alt="Logo" style="width:76px;height:76px;object-fit:contain;margin-bottom:8px;">
                     <h4 class="fw-bold mb-1" style="color:#1f5c5e;">${esc(namaLembaga.toUpperCase())}</h4>
-                    <div class="text-muted mb-4">SYAHADAH UJIAN KENAIKAN JILID TAHSIN TILAWAH</div>
+                    <div class="text-muted mb-4">SYAHADAH UJIAN KENAIKAN TINGKAT TAHSIN</div>
                     <p class="mb-1">Diberikan kepada santri:</p>
                     <h3 class="fw-bold text-uppercase my-2">${esc(d.nama_santri)}</h3>
                     <p class="mb-3">Telah mengikuti Ujian Kenaikan Tingkat dari <strong>${esc(d.jilid_asal)}</strong> menuju <strong>${esc(d.jilid_tujuan)}</strong> pada tanggal <strong>${esc(d.tanggal_ujian)}</strong></p>
                     <div class="row justify-content-center my-3">
-                        <div class="col-10">
+                        <div class="col-11">
                             <table class="table table-bordered">
-                                <tr><th>Makharijul Huruf</th><th>Shifatul Huruf</th><th>Ahkamul Huruf</th><th>Mad &amp; Waqaf</th><th>Rata-Rata</th><th>Keputusan</th></tr>
+                                <tr><th>${esc(rb.labels[0])}</th><th>${esc(rb.labels[1])}</th><th>${esc(rb.labels[2])}</th><th>${esc(rb.labels[3])}</th><th>Rata-Rata</th><th>Keputusan</th></tr>
                                 <tr>
                                     <td>${esc(d.nilai_makharijul_huruf)}</td>
                                     <td>${esc(d.nilai_shifatul_huruf)}</td>

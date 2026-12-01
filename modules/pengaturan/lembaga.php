@@ -5,7 +5,7 @@
  * Desain Editorial Bersih, Proporsional & Fungsional
  */
 require_once __DIR__ . '/../../config/koneksi.php';
-cek_role(['admin', 'pengajar']);
+cek_role(['admin']);
 
 $page_title = 'Profil Lembaga';
 $role_aktif = $_SESSION['role'] ?? 'pengajar';
@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'update_
         $id                 = (int) ($_POST['id'] ?? 1);
         $nama_lembaga       = trim($_POST['nama_lembaga'] ?? "Rumah Qur'an Qurthuba");
         $nsm_npsn           = trim($_POST['nsm_npsn'] ?? '510032040092');
-        $mudir_pimpinan     = trim($_POST['mudir_pimpinan'] ?? 'Ust. Ridwan Kamal');
+        $mudir_pimpinan     = trim($_POST['mudir_pimpinan'] ?? 'Ustadz Ridwan Kamal');
         $alamat             = trim($_POST['alamat'] ?? '');
         $kota               = trim($_POST['kota'] ?? 'Kab. Bandung');
         $telepon            = trim($_POST['telepon'] ?? '');
@@ -57,7 +57,7 @@ $lembaga     = ($res_lembaga ? mysqli_fetch_assoc($res_lembaga) : null) ?: [
     'id'                 => 1,
     'nama_lembaga'       => "Rumah Qur'an Qurthuba",
     'nsm_npsn'           => '510032040092',
-    'mudir_pimpinan'     => 'Ust. Ridwan Kamal',
+    'mudir_pimpinan'     => 'Ustadz Ridwan Kamal',
     'alamat'             => 'Perum. Griya Ranca Indah 1 Blok B1, No. 7 Kel. Jelegong, Kec. Rancaekek, Kab. Bandung 40394',
     'kota'               => 'Kab. Bandung',
     'telepon'            => '081394352631 / +62 896-3986-8831',
@@ -67,15 +67,16 @@ $lembaga     = ($res_lembaga ? mysqli_fetch_assoc($res_lembaga) : null) ?: [
     'semester_aktif'     => 'Ganjil'
 ];
 
-$total_santri  = hitung_total($conn, "SELECT COUNT(*) FROM santri WHERE status_santri='Aktif'", 31);
-$total_alumni  = hitung_total($conn, "SELECT COUNT(*) FROM santri WHERE status_santri IN ('Lulus','Alumni')", 6);
-$total_asatidz = hitung_total($conn, "SELECT COUNT(*) FROM pengajar WHERE status='Aktif'", 15);
-$total_halaqah = hitung_total($conn, "SELECT COUNT(*) FROM halaqah", 5);
+$total_santri          = hitung_total($conn, "SELECT COUNT(*) FROM santri WHERE status_santri='Aktif'", 27);
+$total_alumni          = hitung_total($conn, "SELECT COUNT(*) FROM santri WHERE status_santri IN ('Lulus','Alumni')", 6);
+$total_alumni_pengurus = hitung_total($conn, "SELECT COUNT(*) FROM pengajar WHERE santri_id IS NOT NULL AND status='Aktif'", 4);
+$total_asatidz         = hitung_total($conn, "SELECT COUNT(*) FROM pengajar WHERE status='Aktif'", 9);
+$total_halaqah         = hitung_total($conn, "SELECT COUNT(*) FROM halaqah", 2);
 
 // Ambil Daftar Kelompok Halaqah beserta Musyrif & Jumlah Santri Aktif (Real Database)
 $daftar_halaqah = [];
 $res_hlq = mysqli_query($conn, "
-    SELECT h.id, h.nama_halaqah, h.ruangan, h.target_program, p.nama_pengajar, p.jabatan,
+    SELECT h.id, h.nama_halaqah, h.ruangan, h.target_program, p.nama_pengajar, p.spesialisasi AS jabatan,
            (SELECT COUNT(*) FROM santri s WHERE s.halaqah_id = h.id AND s.status_santri = 'Aktif') AS jml_santri
     FROM halaqah h
     LEFT JOIN pengajar p ON h.pengajar_id = p.id
@@ -113,15 +114,16 @@ include __DIR__ . '/../../includes/sidebar.php';
     }
 
     .inst-cover {
-        height: 108px;
         background-color: #163c3e;
         background-image:
-            linear-gradient(90deg, rgba(15, 38, 40, 0.92) 0%, rgba(35, 97, 102, 0.88) 100%),
+            linear-gradient(90deg, rgba(15, 38, 40, 0.94) 0%, rgba(35, 97, 102, 0.90) 100%),
             repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 14px);
-        padding: 18px 28px;
+        padding: 14px 28px;
         display: flex;
         justify-content: space-between;
-        align-items: flex-start;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
         border-bottom: 2px solid #c4ab82;
     }
 
@@ -147,30 +149,29 @@ include __DIR__ . '/../../includes/sidebar.php';
     }
 
     .inst-header-body {
-        padding: 0 28px 24px;
+        padding: 22px 28px;
         display: flex;
         justify-content: space-between;
-        align-items: flex-end;
+        align-items: center;
         flex-wrap: wrap;
         gap: 20px;
     }
 
     .inst-identity-left {
         display: flex;
-        align-items: flex-end;
-        gap: 20px;
-        margin-top: -38px;
+        align-items: center;
+        gap: 18px;
         flex-wrap: wrap;
     }
 
     .inst-logo-frame {
-        width: 96px;
-        height: 96px;
+        width: 76px;
+        height: 76px;
         border-radius: 12px;
         background: #ffffff;
         border: 1px solid #d5dee8;
-        padding: 10px;
-        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+        padding: 8px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -454,7 +455,7 @@ include __DIR__ . '/../../includes/sidebar.php';
             <div class="inst-logo-frame">
                 <img src="<?= e($logo_src) ?>" alt="Logo <?= e($lembaga['nama_lembaga']) ?>">
             </div>
-            <div class="pt-2">
+            <div>
                 <div class="inst-eyebrow">Yayasan Islamic Qurthuba Bandung</div>
                 <h1 class="inst-title"><?= e($lembaga['nama_lembaga']) ?></h1>
                 <div class="inst-meta-line">
@@ -480,7 +481,7 @@ include __DIR__ . '/../../includes/sidebar.php';
             </div>
             <div class="inst-metric-cell">
                 <div class="inst-metric-num"><?= $total_alumni ?></div>
-                <div class="inst-metric-lbl">Alumni Tuntas</div>
+                <div class="inst-metric-lbl">Alumni Tuntas (<?= $total_alumni_pengurus ?> Pengurus)</div>
             </div>
         </div>
     </div>
@@ -534,8 +535,8 @@ include __DIR__ . '/../../includes/sidebar.php';
                             <div class="inst-field-value"><?= e($lembaga['mudir_pimpinan']) ?></div>
                         </div>
                         <div>
-                            <div class="inst-field-label">Petugas Rekapitulasi Akademik</div>
-                            <div class="inst-field-value">A Yudha</div>
+                            <div class="inst-field-label">Tim Pengajar / Musyrif Inti</div>
+                            <div class="inst-field-value">Ustadz Dicky Hantaturi, Ustadz Abdul Fatah, Desi Wulandari, Teh Gea</div>
                         </div>
                         <div>
                             <div class="inst-field-label">Nomor Statistik (NSM / NPSN)</div>
@@ -548,25 +549,25 @@ include __DIR__ . '/../../includes/sidebar.php';
                     </div>
 
                     <div class="inst-panel-heading">
-                        <span>Sistem Pembinaan &amp; Kurikulum Al-Qur'an</span>
+                        <span>Bidang Kegiatan &amp; Pengampu Halaqah</span>
                     </div>
 
                     <div class="inst-field-grid">
                         <div>
-                            <div class="inst-field-label">Skema Pembiayaan Santri</div>
-                            <div class="inst-field-value">Beasiswa Penuh 3 Tahun (Yatim, Piatu &amp; Dhuafa)</div>
+                            <div class="inst-field-label">Halaqah Subuh &amp; Pimpinan</div>
+                            <div class="inst-field-value">Ustadz Ridwan Kamal (Fleksibel / Halaqah Subuh)</div>
                         </div>
                         <div>
-                            <div class="inst-field-label">Sasaran Peserta Didik</div>
-                            <div class="inst-field-value">Pelajar SMP, SMA &amp; Mahasiswa Mukim</div>
+                            <div class="inst-field-label">Tahsin Dasar &amp; Iqra</div>
+                            <div class="inst-field-value">Ustadz Dicky Hantaturi (Iqra s.d. Pelancaran Baca Al-Qur'an)</div>
                         </div>
                         <div>
-                            <div class="inst-field-label">Metode Pembelajaran Dasar</div>
-                            <div class="inst-field-value">Metode Qurthuba (Jilid 1–6) &amp; Tahsin Tilawah</div>
+                            <div class="inst-field-label">Talaqqi Al-Qur'an &amp; Setoran</div>
+                            <div class="inst-field-value">Ustadz Abdul Fatah &amp; Muhammad Ridwan</div>
                         </div>
                         <div>
-                            <div class="inst-field-label">Program Tahfidz &amp; Evaluasi</div>
-                            <div class="inst-field-value">Talaqqi Ziyadah, Muraja'ah, Tasmi' &amp; Rapor 6 Bulanan</div>
+                            <div class="inst-field-label">Halaqah Siang/Sore &amp; Akademik</div>
+                            <div class="inst-field-value">Desi Wulandari (B. Arab), Teh Gea (MTK), Raihan (Hadis/Khat), Riski (Doa/Hadis), Sayid Abdul Aziz (Multimedia)</div>
                         </div>
                     </div>
                 </div>
@@ -715,7 +716,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                                 </tr>
                                 <tr>
                                     <td class="fw-bold text-dark">08.00 – 11.00</td>
-                                    <td><strong>Sesi 3 — Pagi / Dhuha:</strong> Sholat Dhuha, Tahsin Metode Qurthuba &amp; Muraja'ah</td>
+                                    <td><strong>Sesi 3 — Pagi / Dhuha:</strong> Sholat Dhuha, Tahsin Dasar (Iqra), Talaqqi Al-Qur'an &amp; Muraja'ah</td>
                                 </tr>
                                 <tr>
                                     <td class="fw-bold text-dark">13.00 – 14.30</td>

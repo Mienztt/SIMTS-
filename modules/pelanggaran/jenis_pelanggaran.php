@@ -4,7 +4,7 @@
  * Modul Master Jenis Pelanggaran & Bobot Poin Kedisiplinan (Tanpa Kode PLG + Card Besar Gaya SIATA)
  */
 require_once __DIR__ . '/../../config/koneksi.php';
-cek_role(['admin', 'pengajar']);
+cek_role(['admin']);
 
 $page_title = 'Master Jenis Pelanggaran & Poin';
 $alert_msg  = '';

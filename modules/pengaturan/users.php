@@ -109,7 +109,7 @@ while ($r = mysqli_fetch_assoc($res_users)) {
 
 // Daftar Santri untuk pilihan 1 Akun = 1 Anak
 $list_santri_opt = [];
-$res_so = mysqli_query($conn, "SELECT id, nama_santri, nama_orang_tua, no_hp_orang_tua, status_santri, id_user_orang_tua FROM santri ORDER BY (status_santri='Aktif') DESC, nama_santri ASC");
+$res_so = mysqli_query($conn, "SELECT id, nama_santri, nama_orang_tua, no_hp_orang_tua, status_santri, id_user_orang_tua FROM santri WHERE status_santri = 'Aktif' ORDER BY nama_santri ASC");
 while ($so = mysqli_fetch_assoc($res_so)) {
     $list_santri_opt[] = $so;
 }
@@ -132,9 +132,14 @@ include __DIR__ . '/../../includes/sidebar.php';
             Kelola akun Admin, Musyrif, dan akun khusus Orang Tua Santri (setiap 1 akun orang tua terhubung eksklusif ke 1 anak)
         </p>
     </div>
-    <button class="btn btn-siata px-4 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalTambahUser">
-        <i class="fa-solid fa-user-plus me-2"></i> Tambah User Baru
-    </button>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <a href="cetak_rekapan_akun.php" target="_blank" class="btn btn-outline-danger px-3 py-2 shadow-sm fw-semibold bg-white">
+            <i class="fa-solid fa-file-pdf me-2"></i> Cetak / PDF Rekapan Akun
+        </a>
+        <button class="btn btn-siata px-4 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalTambahUser">
+            <i class="fa-solid fa-user-plus me-2"></i> Tambah User Baru
+        </button>
+    </div>
 </div>
 
 <?php if ($alert_msg !== ''): ?>
@@ -198,7 +203,7 @@ include __DIR__ . '/../../includes/sidebar.php';
             <a href="users.php?role=pengajar" class="btn btn-sm rounded-pill px-3 fw-semibold <?= $f_role === 'pengajar' ? 'btn-primary' : 'btn-outline-primary' ?>">Asatidz / Musyrif (<?= $cnt_pgj ?>)</a>
             <a href="users.php?role=orang_tua" class="btn btn-sm rounded-pill px-3 fw-semibold <?= $f_role === 'orang_tua' ? 'btn-success' : 'btn-outline-success' ?>">Orang Tua Santri — 1 Akun 1 Anak (<?= $cnt_ortu ?>)</a>
         </div>
-        <span class="small text-muted"><i class="fa-solid fa-key text-warning me-1"></i>Password awal otomatis akun Orang Tua baru: <code>123456</code> (khusus akun demo <code>orang_tua</code>: <code>orang_tua123</code>)</span>
+        <span class="small text-muted"><i class="fa-solid fa-key text-warning me-1"></i>Password awal: Admin <code>admin123</code> &bull; Pengajar &amp; Orang Tua <code>123456</code></span>
     </div>
 </div>
 

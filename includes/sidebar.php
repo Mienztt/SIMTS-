@@ -60,8 +60,8 @@ $tab_pres   = $_GET['tab'] ?? 'input';
                 </a>
             </li>
 
-            <!-- 2. Lembaga -->
-            <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
+            <!-- 2. Lembaga (Khusus Admin) -->
+            <?php if ($role === 'admin'): ?>
             <li class="sidebar-item">
                 <a href="<?= e(base_url('modules/pengaturan/lembaga.php')) ?>" class="sidebar-link <?= ($current_page === 'lembaga.php') ? 'active' : '' ?>">
                     <span class="sidebar-link-left">
@@ -72,8 +72,8 @@ $tab_pres   = $_GET['tab'] ?? 'input';
             </li>
             <?php endif; ?>
 
-            <!-- 3. Master -->
-            <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
+            <!-- 3. Master (Admin: Santri & Asatidz; Pengajar: Data Santri saja) -->
+            <?php if ($role === 'admin'): ?>
             <?php $active_master = is_group_active($grp_master, $current_page); ?>
             <li class="sidebar-item">
                 <a class="sidebar-link <?= $active_master ? 'active' : '' ?>"
@@ -101,6 +101,15 @@ $tab_pres   = $_GET['tab'] ?? 'input';
                         </li>
                     </ul>
                 </div>
+            </li>
+            <?php elseif ($role === 'pengajar'): ?>
+            <li class="sidebar-item">
+                <a href="<?= e(base_url('modules/master/santri.php')) ?>" class="sidebar-link <?= ($current_page === 'santri.php') ? 'active' : '' ?>">
+                    <span class="sidebar-link-left">
+                        <i class="fa-solid fa-user-graduate"></i>
+                        <span>Data Santri</span>
+                    </span>
+                </a>
             </li>
             <?php endif; ?>
 
@@ -190,7 +199,7 @@ $tab_pres   = $_GET['tab'] ?? 'input';
                 </a>
                 <div class="collapse <?= $active_mutabaah ? 'show' : '' ?>" id="menuMutabaah">
                     <ul class="sidebar-submenu">
-                        <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
+                        <?php if ($role === 'admin'): ?>
                         <li>
                             <a href="<?= e(base_url('modules/mutabaah/master_mutabaah.php')) ?>" class="sidebar-sublink <?= ($current_page === 'master_mutabaah.php') ? 'active' : '' ?>">
                                 <i class="fa-solid fa-circle"></i>
@@ -252,13 +261,15 @@ $tab_pres   = $_GET['tab'] ?? 'input';
                 </a>
                 <div class="collapse <?= $active_pelanggaran ? 'show' : '' ?>" id="menuPelanggaran">
                     <ul class="sidebar-submenu">
-                        <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
+                        <?php if ($role === 'admin'): ?>
                         <li>
                             <a href="<?= e(base_url('modules/pelanggaran/jenis_pelanggaran.php')) ?>" class="sidebar-sublink <?= ($current_page === 'jenis_pelanggaran.php') ? 'active' : '' ?>">
                                 <i class="fa-solid fa-circle"></i>
                                 <span>Jenis Pelanggaran &amp; Poin</span>
                             </a>
                         </li>
+                        <?php endif; ?>
+                        <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
                         <li>
                             <a href="<?= e(base_url('modules/pelanggaran/pelanggaran_input.php')) ?>" class="sidebar-sublink <?= ($current_page === 'pelanggaran_input.php') ? 'active' : '' ?>">
                                 <i class="fa-solid fa-circle"></i>

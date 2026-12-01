@@ -529,11 +529,16 @@ include __DIR__ . '/includes/sidebar.php';
         </div>
 
         <div class="col-6 col-md-3">
-            <a href="<?= $role === 'orang_tua' ? 'modules/rapor/rapor.php' : 'modules/master/pengajar.php' ?>" class="quick-menu-item">
+            <?php
+            $qm6_url   = $role === 'admin' ? 'modules/master/pengajar.php' : ($role === 'pengajar' ? 'modules/tahsin/setoran_tahsin.php' : 'modules/rapor/rapor.php');
+            $qm6_icon  = $role === 'admin' ? 'fa-user-tie' : ($role === 'pengajar' ? 'fa-spell-check' : 'fa-file-signature');
+            $qm6_label = $role === 'admin' ? 'Data Pengurus & Musyrif' : ($role === 'pengajar' ? 'Setoran Tahsin' : 'Rapor Semester');
+            ?>
+            <a href="<?= $qm6_url ?>" class="quick-menu-item">
                 <div class="quick-icon-circle bg-tosca-siata">
-                    <i class="fa-solid fa-user-tie"></i>
+                    <i class="fa-solid <?= $qm6_icon ?>"></i>
                 </div>
-                <span class="quick-menu-label"><?= $role === 'orang_tua' ? 'Rapor Semester' : 'Data Pengurus & Musyrif' ?></span>
+                <span class="quick-menu-label"><?= $qm6_label ?></span>
             </a>
         </div>
 
@@ -616,11 +621,11 @@ include __DIR__ . '/includes/sidebar.php';
                         <?php
                         $tot_masuk = 0; $tot_alumni = 0; $tot_keluar = 0; $tot_aktif = 0;
                         $ket_program_map = [
-                            '2021/2022' => 'Angkatan I — Lulus 3 Tahun',
-                            '2022/2023' => 'Angkatan II — Lulus 3 Tahun',
-                            '2023/2024' => 'Angkatan III — Tahfidz Lanjutan',
-                            '2024/2025' => 'Angkatan IV — Tahfidz Lanjutan',
-                            '2025/2026' => 'Angkatan V — Tahsin Dasar',
+                            '2021/2022' => 'Angkatan I — Lulus / Alumni',
+                            '2022/2023' => 'Angkatan II — Lulus / Alumni',
+                            '2023/2024' => 'Angkatan III — Talaqqi Al-Qur\'an',
+                            '2024/2025' => 'Angkatan IV — Talaqqi Al-Qur\'an & Tahsin',
+                            '2025/2026' => 'Angkatan V — Tahsin Dasar (Iqra) & Pelancaran',
                         ];
                         foreach ($rekap_angkatan as $rk):
                             $tot_masuk  += (int) $rk['jml_masuk'];

@@ -70,24 +70,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
     }
 }
 
-// Daftar Santri Aktif & Halaqah untuk Modal & Filter
+// Daftar Santri Aktif khusus yang sudah Al-Qur'an (Tuntas Tahsin Dasar / Talaqqi Al-Qur'an)
 $list_santri = [];
-$res_s = mysqli_query($conn, "SELECT id, nis, nama_santri, target_juz FROM santri WHERE status_santri='Aktif' ORDER BY nama_santri ASC");
+$res_s = mysqli_query($conn, "SELECT id, nama_santri, nama_panggilan, tahun_angkatan, total_hafalan_juz FROM santri WHERE status_santri='Aktif' AND kategori_halaqah='Tahfidz Lanjutan' ORDER BY nama_santri ASC");
 while ($r = mysqli_fetch_assoc($res_s)) {
     $list_santri[] = $r;
 }
 
-$list_halaqah = [];
-$res_h = mysqli_query($conn, "SELECT id, nama_halaqah FROM halaqah ORDER BY id ASC");
-while ($rh = mysqli_fetch_assoc($res_h)) {
-    $list_halaqah[] = $rh;
+$daftar_angkatan_tfz = [];
+$res_akt = mysqli_query($conn, "SELECT DISTINCT tahun_angkatan FROM santri WHERE status_santri='Aktif' AND kategori_halaqah='Tahfidz Lanjutan' ORDER BY tahun_angkatan ASC");
+if ($res_akt) {
+    while ($ra = mysqli_fetch_assoc($res_akt)) {
+        $daftar_angkatan_tfz[] = $ra['tahun_angkatan'];
+    }
 }
 
-// Rekap Jumlah Status Target & Rata-Rata Capaian
+// Rekap Jumlah Status Target & Rata-Rata Capaian (Khusus Santri Aktif Tahfidz / Sudah Al-Qur'an)
 $base_ortu = ($role === 'orang_tua') ? "AND s.id_user_orang_tua = $user_id" : "";
+$base_tfz  = "s.status_santri = 'Aktif' AND s.kategori_halaqah = 'Tahfidz Lanjutan' $base_ortu";
 $target_counts = array_fill_keys($daftar_status_target, 0);
 $total_target_all = 0;
-$res_cnt = mysqli_query($conn, "SELECT t.status_target, COUNT(*) AS jml FROM target_tahfidz t JOIN santri s ON t.santri_id = s.id WHERE 1=1 $base_ortu GROUP BY t.status_target");
+$res_cnt = mysqli_query($conn, "SELECT t.status_target, COUNT(*) AS jml FROM target_tahfidz t JOIN santri s ON t.santri_id = s.id WHERE $base_tfz GROUP BY t.status_target");
 if ($res_cnt) {
     while ($rc = mysqli_fetch_assoc($res_cnt)) {
         $sk = $rc['status_target'];
@@ -100,7 +103,7 @@ if ($res_cnt) {
 }
 
 $rata_capaian = 0.0;
-$res_avg = mysqli_query($conn, "SELECT AVG(t.persentase_capaian) FROM target_tahfidz t JOIN santri s ON t.santri_id = s.id WHERE 1=1 $base_ortu");
+$res_avg = mysqli_query($conn, "SELECT AVG(t.persentase_capaian) FROM target_tahfidz t JOIN santri s ON t.santri_id = s.id WHERE $base_tfz");
 if ($res_avg && $r_avg = mysqli_fetch_row($res_avg)) {
     $rata_capaian = round((float) $r_avg[0], 1);
 }
@@ -108,9 +111,9 @@ if ($res_avg && $r_avg = mysqli_fetch_row($res_avg)) {
 // Filter Parameter
 $filter_status   = trim($_GET['status'] ?? '');
 $filter_semester = trim($_GET['semester'] ?? '');
-$filter_halaqah  = (int) ($_GET['halaqah_id'] ?? 0);
+$filter_angkatan = trim($_GET['angkatan'] ?? '');
 
-$where_clauses = ["1=1"];
+$where_clauses = ["s.status_santri = 'Aktif'", "s.kategori_halaqah = 'Tahfidz Lanjutan'"];
 if ($role === 'orang_tua') {
     $where_clauses[] = "s.id_user_orang_tua = $user_id";
 }
@@ -120,15 +123,14 @@ if (in_array($filter_status, $daftar_status_target, true)) {
 if (in_array($filter_semester, ['Ganjil', 'Genap'], true)) {
     $where_clauses[] = "t.semester = '" . mysqli_real_escape_string($conn, $filter_semester) . "'";
 }
-if ($filter_halaqah > 0) {
-    $where_clauses[] = "s.halaqah_id = " . $filter_halaqah;
+if ($filter_angkatan !== '') {
+    $where_clauses[] = "s.tahun_angkatan = '" . mysqli_real_escape_string($conn, $filter_angkatan) . "'";
 }
 $where_sql = implode(' AND ', $where_clauses);
 
-$sql_target = "SELECT t.*, s.nis, s.nama_santri, s.foto, s.jenis_kelamin, h.nama_halaqah
+$sql_target = "SELECT t.*, s.nama_santri, s.nama_panggilan, s.tahun_angkatan, s.total_hafalan_juz, s.foto, s.jenis_kelamin
                FROM target_tahfidz t
                JOIN santri s ON t.santri_id = s.id
-               LEFT JOIN halaqah h ON s.halaqah_id = h.id
                WHERE $where_sql
                ORDER BY t.id DESC";
 $res_target = mysqli_query($conn, $sql_target);
@@ -137,23 +139,23 @@ include __DIR__ . '/../../includes/header.php';
 include __DIR__ . '/../../includes/sidebar.php';
 ?>
 
-<!-- HEADER BAR GAYA SIATA -->
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+<!-- HEADER BAR CLEAN -->
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
     <div>
         <h3 class="fw-bold mb-1" style="color:#0b2220;">
-            <i class="fa-solid fa-bullseye me-2" style="color:#236a6e;"></i>Target Tahfidz &amp; Persentase Capaian
+            <i class="fa-solid fa-bullseye me-2" style="color:#236a6e;"></i>Target Tahfidz Santri
         </h3>
-        <div class="text-muted">Perencanaan target hafalan semester dan pemantauan realisasi capaian halaman santri</div>
+        <div class="text-muted small">Khusus santri Talaqqi Al-Qur'an (sudah tuntas Tahsin Dasar) &bull; Progres halaman tersinkron otomatis dari <strong>Setoran Ziyadah</strong></div>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
+        <a href="setoran_ziyadah.php" class="btn btn-outline-siata-teal">
+            <i class="fa-solid fa-book-quran me-2"></i>Input Setoran Ziyadah
+        </a>
         <button type="button" class="btn btn-siata-teal shadow-sm" id="btnOpenNewTarget">
-            <i class="fa-solid fa-circle-plus me-2"></i>New Target Tahfidz
+            <i class="fa-solid fa-plus me-2"></i>Tambah Target
         </button>
         <?php endif; ?>
-        <a href="target_tahfidz.php" class="btn btn-outline-siata-teal">
-            <i class="fa-solid fa-arrows-rotate me-2"></i>Refresh
-        </a>
     </div>
 </div>
 
@@ -243,13 +245,13 @@ include __DIR__ . '/../../includes/sidebar.php';
     </div>
 
     <form method="GET" action="target_tahfidz.php" class="row g-3 align-items-end">
-        <div class="col-md-5">
-            <label class="form-label mb-1">Kelompok Halaqah</label>
-            <select name="halaqah_id" class="form-select">
-                <option value="0">-- Semua Kelompok Halaqah --</option>
-                <?php foreach ($list_halaqah as $hlq): ?>
-                    <option value="<?= (int) $hlq['id'] ?>" <?= ($filter_halaqah === (int) $hlq['id']) ? 'selected' : '' ?>>
-                        <?= e($hlq['nama_halaqah']) ?>
+        <div class="col-md-4">
+            <label class="form-label mb-1">Angkatan</label>
+            <select name="angkatan" class="form-select">
+                <option value="">-- Semua Angkatan --</option>
+                <?php foreach ($daftar_angkatan_tfz as $akt): ?>
+                    <option value="<?= e($akt) ?>" <?= ($filter_angkatan === $akt) ? 'selected' : '' ?>>
+                        Angkatan <?= e($akt) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -262,10 +264,10 @@ include __DIR__ . '/../../includes/sidebar.php';
                 <option value="Genap" <?= $filter_semester === 'Genap' ? 'selected' : '' ?>>Genap</option>
             </select>
         </div>
-        <div class="col-md-2">
+        <div class="col-md-3">
             <label class="form-label mb-1">Status Target</label>
             <select name="status" class="form-select">
-                <option value="">-- Semua --</option>
+                <option value="">-- Semua Status --</option>
                 <?php foreach ($daftar_status_target as $st): ?>
                     <option value="<?= e($st) ?>" <?= ($filter_status === $st) ? 'selected' : '' ?>><?= e($st) ?></option>
                 <?php endforeach; ?>
@@ -278,22 +280,20 @@ include __DIR__ . '/../../includes/sidebar.php';
     </form>
 </div>
 
-<!-- TABEL UTAMA TARGET TAHFIDZ GAYA SIATA -->
+<!-- TABEL UTAMA TARGET TAHFIDZ (CLEAN & MODERN) -->
 <div class="card-siata">
     <div class="p-4 table-responsive">
-        <table class="table table-hover table-striped table-siata-teal datatable-export align-middle w-100">
+        <table class="table table-hover table-siata-teal datatable-export align-middle w-100">
             <thead>
                 <tr>
-                    <th style="width: 55px;" class="text-center">No</th>
+                    <th style="width: 48px;" class="text-center">No</th>
                     <th>Santri</th>
-                    <th>Periode</th>
-                    <th>Target Juz</th>
-                    <th class="text-center">Realisasi Halaman</th>
-                    <th style="width: 230px;">Progres Capaian</th>
+                    <th>Target &amp; Periode</th>
+                    <th style="min-width: 240px;">Progres Hafalan</th>
                     <th>Batas Waktu</th>
-                    <th>Status</th>
+                    <th class="text-center">Status</th>
                     <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
-                    <th class="text-center" style="width: 115px;">Action</th>
+                    <th class="text-center" style="width: 120px;">Aksi</th>
                     <?php endif; ?>
                 </tr>
             </thead>
@@ -301,54 +301,57 @@ include __DIR__ . '/../../includes/sidebar.php';
                 <?php $no = 1; while ($row = mysqli_fetch_assoc($res_target)): ?>
                 <?php
                     $pct = (float) $row['persentase_capaian'];
-                    $bar_color = $pct >= 100 ? 'bg-success' : ($pct >= 50 ? 'bg-info' : 'bg-warning');
+                    $bar_color = $pct >= 100 ? 'bg-success' : ($pct >= 50 ? 'bg-primary' : 'bg-warning');
                     $badge_st  = match ($row['status_target']) {
-                        'Tercapai' => 'bg-success',
-                        'Proses'   => 'bg-primary',
-                        default    => 'bg-secondary',
+                        'Tercapai' => 'bg-success-subtle text-success border border-success-subtle',
+                        'Proses'   => 'bg-primary-subtle text-primary border border-primary-subtle',
+                        default    => 'bg-secondary-subtle text-secondary border border-secondary-subtle',
                     };
                     $foto_url  = foto_santri_url($row['foto'] ?? null, $row['jenis_kelamin'] ?? 'L');
-                    $batas_fmt = !empty($row['batas_waktu']) ? date('d-m-Y', strtotime($row['batas_waktu'])) : '-';
+                    $batas_fmt = !empty($row['batas_waktu']) ? date('d M Y', strtotime($row['batas_waktu'])) : '-';
                 ?>
                 <tr>
-                    <td class="text-center fw-bold"><?= $no++ ?></td>
+                    <td class="text-center text-muted fw-semibold"><?= $no++ ?></td>
                     <td>
                         <div class="d-flex align-items-center gap-3">
-                            <img src="<?= e($foto_url) ?>" alt="Foto" class="santri-photo-thumb" style="width:46px;height:58px;">
+                            <img src="<?= e($foto_url) ?>" alt="Foto" class="santri-photo-thumb rounded-circle" style="width:42px;height:42px;object-fit:cover;">
                             <div>
-                                <div class="fw-bold text-uppercase" style="color:#1e293b;"><?= e($row['nama_santri']) ?></div>
-                                <small class="text-success fw-medium"><?= e($row['nama_halaqah'] ?? '-') ?></small>
+                                <div class="fw-bold" style="color:#0f172a;"><?= e($row['nama_santri']) ?></div>
+                                <div class="text-muted" style="font-size:0.8rem;">
+                                    Angkatan <?= e($row['tahun_angkatan']) ?> &middot; Total <strong><?= (float) $row['total_hafalan_juz'] ?> Juz</strong>
+                                </div>
                             </div>
                         </div>
                     </td>
                     <td>
-                        <div class="fw-semibold"><?= e($row['tahun_ajaran']) ?></div>
-                        <span class="badge bg-light text-dark border mt-1"><?= e($row['semester']) ?></span>
-                    </td>
-                    <td class="fw-bold" style="color:#236a6e;"><?= e($row['juz_target']) ?></td>
-                    <td class="text-center">
-                        <span class="fs-6 fw-bold text-dark"><?= (int) $row['tercapai_halaman'] ?></span>
-                        <span class="text-muted">/ <?= (int) $row['target_halaman'] ?> Hal</span>
+                        <div class="fw-bold" style="color:#1b5e63;"><?= e($row['juz_target']) ?></div>
+                        <div class="text-muted" style="font-size:0.8rem;">Semester <?= e($row['semester']) ?> &middot; <?= e($row['tahun_ajaran']) ?></div>
                     </td>
                     <td>
-                        <div class="d-flex align-items-center gap-2">
-                            <div class="progress flex-grow-1" style="height: 12px;">
-                                <div class="progress-bar <?= $bar_color ?>" role="progressbar" style="width: <?= min(100, $pct) ?>%"></div>
-                            </div>
-                            <span class="fw-bold text-dark"><?= number_format($pct, 0) ?>%</span>
+                        <div class="d-flex justify-content-between align-items-baseline mb-1" style="font-size:0.83rem;">
+                            <span class="fw-semibold text-dark"><?= (int) $row['tercapai_halaman'] ?> <span class="text-muted fw-normal">/ <?= (int) $row['target_halaman'] ?> Hal</span></span>
+                            <span class="fw-bold <?= $pct >= 100 ? 'text-success' : 'text-dark' ?>"><?= number_format($pct, 0) ?>%</span>
+                        </div>
+                        <div class="progress rounded-pill" style="height: 8px; background:#e2e8f0;">
+                            <div class="progress-bar rounded-pill <?= $bar_color ?>" role="progressbar" style="width: <?= min(100, $pct) ?>%"></div>
                         </div>
                         <?php if (!empty($row['keterangan'])): ?>
-                            <small class="text-muted d-block mt-1"><?= e($row['keterangan']) ?></small>
+                            <div class="text-muted mt-1" style="font-size:0.78rem;"><?= e($row['keterangan']) ?></div>
                         <?php endif; ?>
                     </td>
-                    <td class="fw-medium text-nowrap"><?= e($batas_fmt) ?></td>
-                    <td><span class="badge <?= $badge_st ?> px-3 py-1"><?= e($row['status_target']) ?></span></td>
+                    <td class="text-nowrap text-secondary" style="font-size:0.88rem;"><?= e($batas_fmt) ?></td>
+                    <td class="text-center">
+                        <span class="badge rounded-pill <?= $badge_st ?> px-3 py-1 fw-semibold"><?= e($row['status_target']) ?></span>
+                    </td>
                     <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
                     <td class="text-center text-nowrap">
-                        <div class="d-inline-flex gap-2">
+                        <div class="d-inline-flex gap-1">
+                            <a href="setoran_ziyadah.php" class="btn-circle-action btn-act-detail" title="Input Setoran Ziyadah">
+                                <i class="fa-solid fa-plus"></i>
+                            </a>
                             <button type="button" class="btn-circle-action btn-act-edit btn-edit-target"
                                     data-target='<?= e(json_encode($row)) ?>'
-                                    title="Edit Target & Capaian">
+                                    title="Edit Target">
                                 <i class="fa-solid fa-pen"></i>
                             </button>
                             <button type="button" class="btn-circle-action btn-act-delete btn-hapus-target"
@@ -378,21 +381,21 @@ include __DIR__ . '/../../includes/sidebar.php';
 
                 <div class="modal-header modal-header-siata-teal">
                     <h5 class="modal-title" id="trgModalTitle">
-                        <i class="fa-solid fa-circle-plus me-2"></i>New Target Tahfidz
+                        <i class="fa-solid fa-bullseye me-2"></i>Tambah Target Tahfidz
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
 
                 <div class="modal-body p-4">
                     <div class="siata-wizard-box mb-3">
-                        <div class="siata-wizard-box-header">Data Santri &amp; Periode Semester</div>
+                        <div class="siata-wizard-box-header">Santri &amp; Periode Semester</div>
                         <div class="siata-wizard-box-body">
                             <div class="row g-3">
                                 <div class="col-md-12">
                                     <label class="form-label">Pilih Santri <span class="text-danger">*</span></label>
                                     <select name="santri_id" id="trg_santri" class="form-select" required>
                                         <?php foreach ($list_santri as $s): ?>
-                                            <option value="<?= (int) $s['id'] ?>">#<?= (int) $s['id'] ?> — <?= e($s['nama_santri']) ?> (Target Induk: <?= (int) $s['target_juz'] ?> Juz)</option>
+                                            <option value="<?= (int) $s['id'] ?>"><?= e($s['nama_santri']) ?> — Angkatan <?= e($s['tahun_angkatan']) ?> (<?= (float) $s['total_hafalan_juz'] ?> Juz)</option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
@@ -412,24 +415,25 @@ include __DIR__ . '/../../includes/sidebar.php';
                     </div>
 
                     <div class="siata-wizard-box">
-                        <div class="siata-wizard-box-header">Rincian Target Juz &amp; Realisasi Halaman</div>
+                        <div class="siata-wizard-box-header">Rincian Target Juz &amp; Halaman</div>
                         <div class="siata-wizard-box-body">
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label class="form-label">Target Juz <span class="text-danger">*</span></label>
-                                    <input type="text" name="juz_target" id="trg_juz" class="form-control" placeholder="Contoh: Juz 29 & Juz 30" required>
+                                    <input type="text" name="juz_target" id="trg_juz" class="form-control" placeholder="Contoh: Juz 17 & Juz 18" required>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Batas Waktu</label>
                                     <input type="date" name="batas_waktu" id="trg_batas" class="form-control" value="<?= date('Y-12-20') ?>" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Target Halaman (1 Juz = 20 Hal)</label>
+                                    <label class="form-label">Target Halaman <small class="text-muted fw-normal">(1 Juz = 20 Hal)</small></label>
                                     <input type="number" name="target_halaman" id="trg_target_hal" class="form-control" value="20" min="1" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Tercapai Saat Ini (Halaman)</label>
+                                    <label class="form-label">Progres Awal (Halaman)</label>
                                     <input type="number" name="tercapai_halaman" id="trg_tercapai_hal" class="form-control" value="0" min="0" required>
+                                    <div class="form-text">Otomatis bertambah saat santri setor di menu <strong>Setoran Ziyadah</strong>.</div>
                                 </div>
                                 <div class="col-12">
                                     <div class="p-3 rounded bg-light border">
@@ -509,7 +513,7 @@ document.addEventListener('DOMContentLoaded', function () {
             formTarget.reset();
             document.getElementById('trg_aksi').value = 'tambah';
             document.getElementById('trg_id').value   = '0';
-            document.getElementById('trgModalTitle').innerHTML = '<i class="fa-solid fa-circle-plus me-2"></i>New Target Tahfidz';
+            document.getElementById('trgModalTitle').innerHTML = '<i class="fa-solid fa-bullseye me-2"></i>Tambah Target Tahfidz';
             updateLiveProgress();
             modalTarget.show();
         });

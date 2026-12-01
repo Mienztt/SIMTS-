@@ -270,9 +270,7 @@ $sum_hafalan = 0.0;
 while ($row = mysqli_fetch_assoc($res_rapor)) {
     $sid_r = (int) $row['santri_id'];
     $row['parsed_detail'] = rapor_parse_detail($row, $pelanggaran_per_santri[$sid_r] ?? []);
-    if (empty($row['periode_laporan'])) {
-        $row['periode_laporan'] = rapor_default_periode($row['semester'], $row['tahun_ajaran']);
-    }
+    $row['periode_laporan'] = rapor_bersih_periode($row['periode_laporan'] ?? '', $row['semester'], $row['tahun_ajaran']);
     if (empty($row['saran_orang_tua'])) {
         $row['saran_orang_tua'] = 'Mohon bantuan dan doa dari orang tua/wali untuk senantiasa mengingatkan serta menyemangati ananda agar dapat mencapai target hafalan dan mengikuti kegiatan pesantren dengan baik.';
     }
@@ -296,122 +294,176 @@ include __DIR__ . '/../../includes/header.php';
 include __DIR__ . '/../../includes/sidebar.php';
 ?>
 
-<!-- HEADER HALAMAN -->
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-    <div class="d-flex align-items-center gap-3">
-        <img src="<?= e(logo_lembaga_url()) ?>" alt="Logo Rumah Qur'an Qurthuba"
-             style="width:52px;height:52px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;border:1px solid #cbd5e1;box-shadow:0 3px 10px rgba(0,0,0,0.06);">
-        <div>
-            <h4 class="fw-extrabold mb-1" style="color:#0b2220;font-size:1.42rem;">
-                <i class="fa-solid fa-file-signature me-2" style="color:#1b4d47;"></i>Laporan Perkembangan Santri (Rapor)
-            </h4>
-            <p class="mb-0" style="font-size:0.93rem;color:#334155;">
-                Rapor resmi <strong>Rumah Qur'an Qurthuba</strong> (Pembelajaran Al-Qur'an, Akhlak &amp; Disiplin, Catatan Pelanggaran, serta Rekomendasi Musyrif)
-            </p>
+<style>
+    .rpr-hero {
+        background: linear-gradient(120deg, #123336 0%, #1d575b 62%, #266c71 100%);
+        border-radius: 16px;
+        padding: 24px 28px;
+        color: #ffffff;
+        box-shadow: 0 10px 28px rgba(18, 51, 54, 0.16);
+        border-bottom: 3px solid #c4ab82;
+        margin-bottom: 20px;
+    }
+    .rpr-hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255, 255, 255, 0.13);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        padding: 4px 13px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #f1f5f9;
+    }
+    .rpr-mini-stat {
+        background: rgba(255, 255, 255, 0.11);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 12px;
+        padding: 10px 18px;
+        min-width: 128px;
+        backdrop-filter: blur(4px);
+    }
+    .rpr-mini-stat .num { font-size: 1.38rem; font-weight: 800; line-height: 1.15; }
+    .rpr-mini-stat .lbl { font-size: 0.8rem; color: rgba(255, 255, 255, 0.82); margin-top: 2px; }
+
+    .rpr-filter-bar {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .rpr-pill-group {
+        display: inline-flex;
+        background: #f1f5f9;
+        padding: 4px;
+        border-radius: 10px;
+        gap: 4px;
+    }
+    .rpr-pill-group a {
+        text-decoration: none;
+        padding: 7px 15px;
+        border-radius: 7px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #475569;
+        transition: all 0.15s ease;
+    }
+    .rpr-pill-group a.active {
+        background: #1b5e63;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(27, 94, 99, 0.24);
+    }
+    .rpr-table {
+        font-size: 0.96rem;
+    }
+    .rpr-table thead th {
+        font-size: 0.9rem !important;
+        padding: 14px 12px !important;
+    }
+    .rpr-table tbody td {
+        padding: 15px 12px !important;
+    }
+    #modalFormRapor .form-label {
+        font-size: 0.95rem;
+    }
+    #modalFormRapor .form-control,
+    #modalFormRapor .form-select {
+        font-size: 0.96rem;
+    }
+</style>
+
+<!-- HERO HEADER PREMIUM RAPOR -->
+<div class="rpr-hero">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <img src="<?= e(logo_lembaga_url()) ?>" alt="Logo Rumah Qur'an Qurthuba"
+                 style="width:58px;height:58px;object-fit:contain;background:#fff;border-radius:14px;padding:5px;box-shadow:0 4px 14px rgba(0,0,0,0.18);">
+            <div>
+                <div class="rpr-hero-badge mb-2">
+                    <i class="fa-solid fa-file-signature text-warning"></i>
+                    <span>Rumah Qur'an Qurthuba &middot; Evaluasi 6 Bulanan</span>
+                </div>
+                <h3 class="fw-bold mb-1 text-white" style="font-size:1.55rem;">Laporan Perkembangan Santri (Rapor)</h3>
+                <div style="color:rgba(255,255,255,0.82); font-size:0.95rem;">
+                    Pembelajaran Al-Qur'an, Akhlak &amp; Disiplin, Catatan Pelanggaran, serta Rekomendasi Musyrif siap cetak PDF A4
+                </div>
+            </div>
+        </div>
+        <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
+        <button type="button" class="btn btn-light fw-bold px-4 py-2 rounded-3 shadow-sm" style="color:#123336; font-size:0.95rem;" id="btnBukaTambahRapor">
+            <i class="fa-solid fa-file-circle-plus me-2"></i>Buat Rapor Baru
+        </button>
+        <?php endif; ?>
+    </div>
+
+    <div class="d-flex flex-wrap gap-3 mt-4 pt-3" style="border-top:1px solid rgba(255,255,255,0.16);">
+        <div class="rpr-mini-stat">
+            <div class="num"><?= $total_rapor ?></div>
+            <div class="lbl">Total Laporan Rapor</div>
+        </div>
+        <div class="rpr-mini-stat">
+            <div class="num"><?= $cnt_terbit ?></div>
+            <div class="lbl">Status Terbit (Resmi)</div>
+        </div>
+        <div class="rpr-mini-stat">
+            <div class="num"><?= number_format($avg_akademik, 1) ?></div>
+            <div class="lbl">Rata-Rata Al-Qur'an</div>
+        </div>
+        <div class="rpr-mini-stat">
+            <div class="num"><?= number_format($avg_hafalan, 1) ?> Juz</div>
+            <div class="lbl">Rata-Rata Hafalan</div>
         </div>
     </div>
-    <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
-    <button type="button" class="btn btn-siata px-4 py-2 shadow-sm" id="btnBukaTambahRapor">
-        <i class="fa-solid fa-file-circle-plus me-2"></i> Buat Laporan Rapor Baru
-    </button>
-    <?php endif; ?>
 </div>
 
 <?php if ($alert_msg !== ''): ?>
-<div class="alert alert-<?= e($alert_type) ?> alert-dismissible fade show shadow-sm border-0 mb-4 fw-semibold" role="alert">
+<div class="alert alert-<?= e($alert_type) ?> alert-dismissible fade show shadow-sm border-0 mb-4 fw-semibold" style="font-size:0.95rem;" role="alert">
     <i class="fa-solid fa-circle-check me-2"></i> <?= e($alert_msg) ?>
     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
 </div>
 <?php endif; ?>
 
-<!-- 4 KARTU STATISTIK -->
-<div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
-        <div class="siata-kpi-card kpi-teal">
-            <div class="siata-kpi-icon"><i class="fa-solid fa-book-open-reader"></i></div>
-            <div>
-                <div class="siata-kpi-label">Total Laporan Rapor</div>
-                <div class="siata-kpi-value"><?= $total_rapor ?> <small class="fs-6 fw-bold text-secondary">Dokumen</small></div>
-                <div class="siata-kpi-sub">Evaluasi semester 6 bulanan</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="siata-kpi-card kpi-emerald">
-            <div class="siata-kpi-icon"><i class="fa-solid fa-circle-check"></i></div>
-            <div>
-                <div class="siata-kpi-label">Status Terbit (Resmi)</div>
-                <div class="siata-kpi-value"><?= $cnt_terbit ?> <small class="fs-6 fw-bold text-secondary">Rapor</small></div>
-                <div class="siata-kpi-sub">Siap diunduh PDF &amp; dicetak A4</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="siata-kpi-card kpi-gold">
-            <div class="siata-kpi-icon"><i class="fa-solid fa-award"></i></div>
-            <div>
-                <div class="siata-kpi-label">Rata-Rata Nilai Al-Qur'an</div>
-                <div class="siata-kpi-value"><?= number_format($avg_akademik, 1) ?></div>
-                <div class="siata-kpi-sub">7 Aspek Pembelajaran Al-Qur'an</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="siata-kpi-card kpi-indigo">
-            <div class="siata-kpi-icon"><i class="fa-solid fa-book-quran"></i></div>
-            <div>
-                <div class="siata-kpi-label">Rata-Rata Hafalan</div>
-                <div class="siata-kpi-value"><?= number_format($avg_hafalan, 1) ?> <small class="fs-6 fw-bold text-secondary">Juz</small></div>
-                <div class="siata-kpi-sub">Akumulasi capaian santri</div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- FILTER BAR -->
-<div class="card-siata p-3 mb-4">
+<!-- FILTER BAR CLEAN -->
+<div class="rpr-filter-bar">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
         <div class="d-flex align-items-center flex-wrap gap-2">
-            <span class="fw-bold text-dark small me-1"><i class="fa-solid fa-filter me-1"></i>Periode Semester:</span>
-            <a href="rapor.php?status=<?= urlencode($f_status) ?>"
-               class="btn btn-sm rounded-pill px-3 fw-semibold <?= $f_semester === '' ? 'btn-siata' : 'btn-outline-secondary' ?>">Semua</a>
-            <a href="rapor.php?semester=Ganjil&status=<?= urlencode($f_status) ?>"
-               class="btn btn-sm rounded-pill px-3 fw-semibold <?= $f_semester === 'Ganjil' ? 'btn-siata' : 'btn-outline-secondary' ?>">Ganjil (Juli–Desember)</a>
-            <a href="rapor.php?semester=Genap&status=<?= urlencode($f_status) ?>"
-               class="btn btn-sm rounded-pill px-3 fw-semibold <?= $f_semester === 'Genap' ? 'btn-siata' : 'btn-outline-secondary' ?>">Genap (Januari–Juni)</a>
+            <span class="fw-bold text-secondary me-1" style="font-size:0.9rem;"><i class="fa-solid fa-filter me-1"></i>Semester:</span>
+            <div class="rpr-pill-group">
+                <a href="rapor.php?status=<?= urlencode($f_status) ?>" class="<?= $f_semester === '' ? 'active' : '' ?>">Semua</a>
+                <a href="rapor.php?semester=Ganjil&status=<?= urlencode($f_status) ?>" class="<?= $f_semester === 'Ganjil' ? 'active' : '' ?>">Ganjil (Jul–Des)</a>
+                <a href="rapor.php?semester=Genap&status=<?= urlencode($f_status) ?>" class="<?= $f_semester === 'Genap' ? 'active' : '' ?>">Genap (Jan–Jun)</a>
+            </div>
         </div>
         <?php if ($role !== 'orang_tua'): ?>
         <div class="d-flex align-items-center flex-wrap gap-2">
-            <span class="fw-bold text-dark small me-1">Status Publikasi:</span>
-            <a href="rapor.php?semester=<?= urlencode($f_semester) ?>"
-               class="btn btn-sm rounded-pill px-3 fw-semibold <?= $f_status === '' ? 'btn-dark' : 'btn-outline-secondary' ?>">Semua</a>
-            <a href="rapor.php?semester=<?= urlencode($f_semester) ?>&status=Terbit"
-               class="btn btn-sm rounded-pill px-3 fw-semibold <?= $f_status === 'Terbit' ? 'btn-success' : 'btn-outline-success' ?>">Terbit</a>
-            <a href="rapor.php?semester=<?= urlencode($f_semester) ?>&status=Draft"
-               class="btn btn-sm rounded-pill px-3 fw-semibold <?= $f_status === 'Draft' ? 'btn-secondary' : 'btn-outline-secondary' ?>">Draft</a>
+            <span class="fw-bold text-secondary me-1" style="font-size:0.9rem;">Publikasi:</span>
+            <div class="rpr-pill-group">
+                <a href="rapor.php?semester=<?= urlencode($f_semester) ?>" class="<?= $f_status === '' ? 'active' : '' ?>">Semua</a>
+                <a href="rapor.php?semester=<?= urlencode($f_semester) ?>&status=Terbit" class="<?= $f_status === 'Terbit' ? 'active' : '' ?>">Terbit</a>
+                <a href="rapor.php?semester=<?= urlencode($f_semester) ?>&status=Draft" class="<?= $f_status === 'Draft' ? 'active' : '' ?>">Draft</a>
+            </div>
         </div>
         <?php endif; ?>
     </div>
 </div>
 
-<!-- TABEL DAFTAR RAPOR -->
+<!-- TABEL DAFTAR RAPOR (FONT LEBIH BESAR & BERSIH) -->
 <div class="card-siata">
-    <div class="card-header-siata">
-        <h5><i class="fa-solid fa-book-bookmark me-1"></i> Daftar Laporan Perkembangan Santri — Rumah Qur'an Qurthuba</h5>
-        <span class="badge bg-light text-dark px-3 py-1 rounded-pill"><?= $total_rapor ?> Laporan</span>
-    </div>
     <div class="p-4 table-responsive">
-        <table class="table table-hover table-siata-teal datatable-siata align-middle w-100">
+        <table class="table table-hover table-siata-teal datatable-siata rpr-table align-middle w-100">
             <thead>
                 <tr>
-                    <th style="width: 48px;">No</th>
-                    <th>Nama Santri &amp; Kelas Halaqah</th>
+                    <th style="width: 50px;" class="text-center">No</th>
+                    <th>Santri &amp; Pembimbing</th>
                     <th>Periode Laporan</th>
                     <th class="text-center">Capaian Hafalan</th>
-                    <th class="text-center">Rata-Rata Al-Qur'an</th>
+                    <th class="text-center">Nilai Al-Qur'an</th>
                     <th class="text-center">Akhlak &amp; Disiplin</th>
                     <th class="text-center">Status</th>
-                    <th class="text-center" style="width: 195px;">Cetak PDF / Aksi</th>
+                    <th class="text-center" style="width: 215px;">Cetak PDF / Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -425,53 +477,55 @@ include __DIR__ . '/../../includes/sidebar.php';
                     }
                 ?>
                 <tr>
-                    <td class="fw-bold text-dark"><?= $no++ ?></td>
+                    <td class="text-center fw-bold text-muted"><?= $no++ ?></td>
                     <td>
                         <div class="d-flex align-items-center gap-3">
-                            <img src="<?= e($foto_url) ?>" alt="Foto" class="santri-avatar-sm">
+                            <img src="<?= e($foto_url) ?>" alt="Foto" class="santri-avatar-sm" style="width:46px;height:46px;">
                             <div>
-                                <div class="fw-extrabold text-dark" style="font-size:0.98rem;"><?= e($row['nama_santri']) ?></div>
-                                <div style="font-size:0.85rem;color:#334155;font-weight:500;">
-                                    <?= e($row['nama_halaqah'] ?? '-') ?> &bull; Musyrif: <?= e($row['nama_pengajar'] ?? '-') ?>
+                                <div class="fw-bold text-dark" style="font-size:1.06rem;"><?= e($row['nama_santri']) ?></div>
+                                <div style="font-size:0.88rem;color:#475569;font-weight:500;">
+                                    <?= e($row['nama_halaqah'] ?? '-') ?> &middot; <?= e($row['nama_pengajar'] ?? '-') ?>
                                 </div>
                             </div>
                         </div>
                     </td>
                     <td>
-                        <div class="fw-bold text-dark"><?= e($row['periode_laporan']) ?></div>
-                        <span class="badge rounded-pill px-2 py-1" style="background:#e0f2fe;color:#075985;font-weight:700;">
+                        <div class="fw-bold text-dark" style="font-size:0.98rem;"><?= e($row['periode_laporan']) ?></div>
+                        <span class="badge rounded-pill px-3 py-1 mt-1" style="background:#e0f2fe;color:#075985;font-weight:700;font-size:0.84rem;">
                             Semester <?= e($row['semester']) ?> &bull; <?= e($row['tahun_ajaran']) ?>
                         </span>
                     </td>
                     <td class="text-center">
-                        <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:#dcfce7;color:#166534;font-size:0.88rem;">
+                        <span class="badge rounded-pill px-3 py-1 fw-bold" style="background:#dcfce7;color:#166534;font-size:0.94rem;">
                             <?= (float) $row['total_hafalan_juz'] ?> / <?= (int) ($row['target_juz'] ?: 30) ?> Juz
                         </span>
-                        <div style="font-size:0.82rem;color:#334155;margin-top:3px;">Ziyadah: <strong><?= (int) $row['capaian_ziyadah_halaman'] ?> Hal</strong></div>
+                        <div style="font-size:0.88rem;color:#334155;margin-top:4px;">Ziyadah: <strong><?= (int) $row['capaian_ziyadah_halaman'] ?> Hal</strong></div>
                     </td>
                     <td class="text-center">
-                        <div class="fw-extrabold text-dark" style="font-size:1.05rem;"><?= number_format($rata, 1) ?></div>
-                        <small class="text-secondary fw-semibold">7 Aspek Talaqqi &amp; Tajwid</small>
+                        <div class="fw-extrabold text-dark" style="font-size:1.22rem;"><?= number_format($rata, 1) ?></div>
+                        <div style="font-size:0.84rem;color:#475569;font-weight:600;">7 Aspek Al-Qur'an</div>
                     </td>
                     <td class="text-center">
-                        <span class="badge rounded-pill px-2 py-1 mb-1" style="background:#fef3c7;color:#92400e;font-weight:700;">
-                            Akhlak: Predikat <?= e($row['nilai_akhlak']) ?>
+                        <span class="badge rounded-pill px-3 py-1 mb-1" style="background:#fef3c7;color:#92400e;font-weight:700;font-size:0.86rem;">
+                            Akhlak: <?= e($row['nilai_akhlak']) ?>
                         </span>
-                        <div style="font-size:0.82rem;color:#334155;font-weight:600;">
+                        <div style="font-size:0.88rem;color:#334155;font-weight:600;">
                             Disiplin: <?= $cnt_dsp_ok ?>/8 Tercapai
                         </div>
                     </td>
                     <td class="text-center">
                         <?php if ($row['status_publikasi'] === 'Terbit'): ?>
-                            <span class="badge bg-success px-3 py-1 rounded-pill"><i class="fa-solid fa-check me-1"></i>Terbit</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-bold" style="font-size:0.86rem;">
+                                <i class="fa-solid fa-check me-1"></i>Terbit
+                            </span>
                         <?php else: ?>
-                            <span class="badge bg-secondary px-3 py-1 rounded-pill">Draft</span>
+                            <span class="badge bg-secondary-subtle text-secondary border px-3 py-2 rounded-pill fw-bold" style="font-size:0.86rem;">Draft</span>
                         <?php endif; ?>
                     </td>
                     <td class="text-center text-nowrap">
-                        <div class="d-inline-flex align-items-center gap-1">
+                        <div class="d-inline-flex align-items-center gap-2">
                             <a href="cetak_rapor.php?id=<?= (int) $row['id'] ?>" target="_blank"
-                               class="btn btn-siata btn-sm rounded-pill px-3 fw-semibold" title="Buka & Unduh PDF Laporan Perkembangan Santri">
+                               class="btn btn-siata-teal btn-sm rounded-pill px-3 py-1 fw-semibold" style="font-size:0.88rem;" title="Buka & Unduh PDF Laporan Perkembangan Santri">
                                 <i class="fa-solid fa-file-pdf me-1"></i> Cetak / PDF
                             </a>
                             <?php if (in_array($role, ['admin', 'pengajar'], true)): ?>
@@ -829,7 +883,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const parts = (inpTA.value || '2025/2026').split('/');
         const th1 = (parts[0] || '2025').trim();
         const th2 = (parts[1] || String(parseInt(th1, 10) + 1)).trim();
-        inpPeriode.value = (sem === 'Ganjil') ? ('Juli – Desember ' + th1) : ('Januari – Juni ' + th2);
+        inpPeriode.value = (sem === 'Ganjil') ? ('Juli - Desember ' + th1) : ('Januari - Juni ' + th2);
     }
 
     function hitungRataQuran() {

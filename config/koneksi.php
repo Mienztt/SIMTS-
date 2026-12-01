@@ -43,7 +43,7 @@ if ($chk_col && mysqli_num_rows($chk_col) === 0) {
     @mysqli_query($conn, "ALTER TABLE santri ADD COLUMN asal_sekolah VARCHAR(100) DEFAULT 'SMP / MTs Sederajat' AFTER jenjang");
     @mysqli_query($conn, "ALTER TABLE santri ADD COLUMN status_berkas VARCHAR(60) DEFAULT 'Lengkap (7 Berkas)' AFTER alamat");
     @mysqli_query($conn, "UPDATE santri SET nis = CAST(id AS CHAR), nisn = '-' WHERE nis LIKE 'QRT-%'");
-    @mysqli_query($conn, "UPDATE lembaga SET nama_lembaga='Rumah Qur\'an Qurthuba', mudir_pimpinan='Ust. Ridwan Kamal', alamat='Perum. Griya Ranca Indah 1 Blok B1, No. 7 Kel. Jelegong, Kec. Rancaekek, Kab. Bandung', kota='Kab. Bandung', telepon='+62 896-3986-8831 (Ust. Dicky)' WHERE id=1");
+    @mysqli_query($conn, "UPDATE lembaga SET nama_lembaga='Rumah Qur\'an Qurthuba', mudir_pimpinan='Ustadz Ridwan Kamal', alamat='Perum. Griya Ranca Indah 1 Blok B1, No. 7 Kel. Jelegong, Kec. Rancaekek, Kab. Bandung', kota='Kab. Bandung', telepon='+62 896-3986-8831 (Ust. Dicky)' WHERE id=1");
 }
 
 // Migrasi otomatis fitur Foto Santri, 5-Step Biodata SIATA & Multi-Status (Aktif, Tidak Aktif, Lulus, Cuti, Berhenti, Mutasi)
@@ -81,6 +81,17 @@ if ($chk_foto_pgj && mysqli_num_rows($chk_foto_pgj) === 0) {
         ADD COLUMN kota_alamat VARCHAR(80) DEFAULT 'Kab. Bandung' AFTER alamat");
 }
 
+// Migrasi otomatis relasi Alumni Santri -> Pengurus / Musyrif pada tabel pengajar
+$chk_al_pgj = mysqli_query($conn, "SHOW COLUMNS FROM pengajar LIKE 'santri_id'");
+if ($chk_al_pgj && mysqli_num_rows($chk_al_pgj) === 0) {
+    @mysqli_query($conn, "ALTER TABLE pengajar ADD COLUMN santri_id INT DEFAULT NULL AFTER user_id");
+    // Sinkronkan 4 alumni yang kini mengabdi sebagai Pengurus / Musyrif
+    @mysqli_query($conn, "UPDATE pengajar SET santri_id = 3, tempat_lahir = 'Kab. Bandung', pendidikan_terakhir = 'Alumni Santri Angkatan 1 / Musyrif' WHERE id = 6 AND nama_pengajar = 'Muhammad Ridwan'");
+    @mysqli_query($conn, "UPDATE pengajar SET santri_id = 1, tempat_lahir = 'Kab. Bandung', pendidikan_terakhir = 'Alumni Santri Angkatan 1 / Musyrif' WHERE id = 7 AND nama_pengajar = 'Raihan Muhammad Hikam'");
+    @mysqli_query($conn, "UPDATE pengajar SET santri_id = 2, tempat_lahir = 'Kab. Bandung', pendidikan_terakhir = 'Alumni Santri Angkatan 1 / Musyrif' WHERE id = 8 AND nama_pengajar = 'Riski Ramadani'");
+    @mysqli_query($conn, "UPDATE pengajar SET santri_id = 6, tempat_lahir = 'Kab. Bandung', pendidikan_terakhir = 'Alumni Santri Angkatan 2 / Tim Multimedia' WHERE id = 9 AND nama_pengajar = 'Sayid Abdul Aziz'");
+}
+
 // Pastikan kolom predikat di setoran_tahfidz mendukung 'Mengulang' tanpa batasan ENUM lama
 $chk_pred_st = mysqli_query($conn, "SHOW COLUMNS FROM setoran_tahfidz LIKE 'predikat'");
 if ($chk_pred_st && ($row_pred = mysqli_fetch_assoc($chk_pred_st))) {
@@ -96,7 +107,7 @@ if ($chk_logo_lbg && ($row_lbg = mysqli_fetch_assoc($chk_logo_lbg))) {
     if ($row_lbg['nama_lembaga'] !== "Rumah Qur'an Qurthuba" || $row_lbg['logo'] !== 'assets/img/logo-qurthuba.png') {
         @mysqli_query($conn, "UPDATE lembaga SET
             nama_lembaga = 'Rumah Qur\'an Qurthuba',
-            mudir_pimpinan = 'Ust. Ridwan Kamal',
+            mudir_pimpinan = 'Ustadz Ridwan Kamal',
             alamat = 'Perum. Griya Ranca Indah 1 Blok B1, No. 7 Kel. Jelegong, Kec. Rancaekek, Kab. Bandung',
             kota = 'Kab. Bandung',
             telepon = '+62 896-3986-8831 (Ust. Dicky)',
@@ -279,24 +290,9 @@ $chk_1to1 = mysqli_query($conn, "
 ");
 if ($chk_1to1 && mysqli_num_rows($chk_1to1) > 0) {
     $used_ortu_ids = [];
-    // Pastikan akun demo utama 'orang_tua' (id=3) terhubung eksklusif ke 1 anak pertama (Santri #19 Muhammad Al-Fatih)
-    $res_u3 = mysqli_query($conn, "SELECT id FROM santri WHERE id_user_orang_tua = 3 AND status_santri = 'Aktif' ORDER BY id ASC LIMIT 1");
-    $keep_u3_santri = ($res_u3 && ($ru3 = mysqli_fetch_assoc($res_u3))) ? (int) $ru3['id'] : 0;
-    if ($keep_u3_santri > 0) {
-        $used_ortu_ids[3] = $keep_u3_santri;
-        $res_nm = mysqli_query($conn, "SELECT nama_santri FROM santri WHERE id = $keep_u3_santri LIMIT 1");
-        if ($res_nm && ($rnm = mysqli_fetch_assoc($res_nm))) {
-            $lbl = mysqli_real_escape_string($conn, 'Orang Tua: ' . $rnm['nama_santri']);
-            @mysqli_query($conn, "UPDATE users SET jabatan_label = '$lbl' WHERE id = 3 AND role = 'orang_tua'");
-        }
-    }
-
     while ($sr = mysqli_fetch_assoc($chk_1to1)) {
         $sid  = (int) $sr['id'];
         $ouid = (int) ($sr['id_user_orang_tua'] ?? 0);
-        if ($ouid > 0 && isset($used_ortu_ids[$ouid]) && $used_ortu_ids[$ouid] === $sid) {
-            continue;
-        }
         if ($ouid > 0 && !isset($used_ortu_ids[$ouid])) {
             $used_ortu_ids[$ouid] = $sid;
             continue;
@@ -311,4 +307,45 @@ if ($chk_rpr_col && mysqli_num_rows($chk_rpr_col) === 0) {
     @mysqli_query($conn, "ALTER TABLE `rapor_semester` ADD COLUMN `periode_laporan` VARCHAR(80) DEFAULT NULL AFTER `tahun_ajaran`");
     @mysqli_query($conn, "ALTER TABLE `rapor_semester` ADD COLUMN `saran_orang_tua` TEXT DEFAULT NULL AFTER `catatan_muhaffizh`");
     @mysqli_query($conn, "ALTER TABLE `rapor_semester` ADD COLUMN `detail_penilaian_json` LONGTEXT DEFAULT NULL AFTER `catatan_mudir`");
+}
+
+/**
+ * Sinkronisasi otomatis perubahan halaman Setoran Ziyadah ke:
+ * 1. Progres target_tahfidz terbaru santri (tercapai_halaman, persentase_capaian, status_target)
+ * 2. Total hafalan juz pada tabel santri (1 Juz = 20 Halaman)
+ */
+function sinkron_progres_ziyadah(mysqli $conn, int $santri_id, float $delta_halaman): void
+{
+    if ($santri_id <= 0 || abs($delta_halaman) < 0.001) {
+        return;
+    }
+
+    // 1. Update Target Tahfidz terbaru milik santri
+    $res_t = mysqli_query($conn, "SELECT id, target_halaman, tercapai_halaman FROM target_tahfidz WHERE santri_id = $santri_id ORDER BY id DESC LIMIT 1");
+    if ($res_t && ($rt = mysqli_fetch_assoc($res_t))) {
+        $tid       = (int) $rt['id'];
+        $tgt_hal   = max(1, (int) $rt['target_halaman']);
+        $cap_baru  = max(0, (int) round(((float) $rt['tercapai_halaman']) + $delta_halaman));
+        $pct_baru  = min(100.0, round(($cap_baru / $tgt_hal) * 100, 2));
+        $st_baru   = $pct_baru >= 100 ? 'Tercapai' : ($pct_baru > 0 ? 'Proses' : 'Belum Tercapai');
+
+        $up_t = mysqli_prepare($conn, "UPDATE target_tahfidz SET tercapai_halaman=?, persentase_capaian=?, status_target=? WHERE id=?");
+        if ($up_t) {
+            mysqli_stmt_bind_param($up_t, 'idsi', $cap_baru, $pct_baru, $st_baru, $tid);
+            mysqli_stmt_execute($up_t);
+            mysqli_stmt_close($up_t);
+        }
+    }
+
+    // 2. Update Total Hafalan Juz santri (1 Juz = 20 Halaman)
+    $res_s = mysqli_query($conn, "SELECT total_hafalan_juz FROM santri WHERE id = $santri_id LIMIT 1");
+    if ($res_s && ($rs = mysqli_fetch_assoc($res_s))) {
+        $juz_baru = max(0.0, min(30.0, round(((float) $rs['total_hafalan_juz']) + ($delta_halaman / 20.0), 1)));
+        $up_s = mysqli_prepare($conn, "UPDATE santri SET total_hafalan_juz=? WHERE id=?");
+        if ($up_s) {
+            mysqli_stmt_bind_param($up_s, 'di', $juz_baru, $santri_id);
+            mysqli_stmt_execute($up_s);
+            mysqli_stmt_close($up_s);
+        }
+    }
 }

@@ -25,6 +25,6 @@
 <!-- Master Data 114 Surah & Juz Al-Qur'an -->
 <script src="<?= e(base_url('assets/js/quran_data.js')) ?>?v=2.2"></script>
 <!-- Custom SIMS App Script -->
-<script src="<?= e(base_url('assets/js/app.js')) ?>?v=2.2"></script>
+<script src="<?= e(base_url('assets/js/app.js')) ?>?v=2.4"></script>
 </body>
 </html>

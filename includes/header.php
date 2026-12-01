@@ -98,7 +98,7 @@ $topbar_user_label = ($role_user === 'admin') ? 'Admin Lembaga' : $nama_user;
                         <i class="fa-solid fa-gauge-high me-2 text-secondary"></i> Dashboard Utama
                     </a>
                 </li>
-                <?php if (in_array($role_user, ['admin', 'pengajar'], true)): ?>
+                <?php if ($role_user === 'admin'): ?>
                 <li>
                     <a class="dropdown-item small py-2" href="<?= e(base_url('modules/pengaturan/lembaga.php')) ?>">
                         <i class="fa-solid fa-building-columns me-2 text-secondary"></i> Profil Lembaga

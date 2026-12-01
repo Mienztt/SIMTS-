@@ -52,9 +52,20 @@ function rapor_default_periode(string $semester, string $tahun_ajaran): string
     $th_akhir = isset($parts[1]) && is_numeric(trim($parts[1])) ? trim($parts[1]) : (string) ((int) $th_awal + 1);
 
     if ($semester === 'Ganjil') {
-        return 'Juli – Desember ' . $th_awal;
+        return 'Juli - Desember ' . $th_awal;
     }
-    return 'Januari – Juni ' . $th_akhir;
+    return 'Januari - Juni ' . $th_akhir;
+}
+
+function rapor_bersih_periode(?string $periode, string $semester, string $tahun_ajaran): string
+{
+    $p = trim((string) $periode);
+    if ($p === '') {
+        return rapor_default_periode($semester, $tahun_ajaran);
+    }
+    $p = str_replace(['â€“', 'â€”', '–', '—'], '-', $p);
+    $p = preg_replace('/\s*-\s*/', ' - ', $p);
+    return trim($p);
 }
 
 function rapor_saran_perbaikan_otomatis(string $teks_pelanggaran): string

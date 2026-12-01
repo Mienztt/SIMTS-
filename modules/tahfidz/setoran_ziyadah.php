@@ -48,7 +48,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
             $stmt = mysqli_prepare($conn, "INSERT INTO setoran_tahfidz (santri_id, pengajar_id, tanggal, jenis_setoran, juz, surah_awal, ayat_awal, surah_akhir, ayat_akhir, jumlah_halaman, jumlah_baris, nilai_kelancaran, nilai_tajwid, nilai_makhraj, predikat, catatan) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
             mysqli_stmt_bind_param($stmt, 'iissisisidiiiiss', $santri_id, $pengajar_id, $tanggal, $jenis_setoran, $juz, $surah_awal, $ayat_awal, $surah_akhir, $ayat_akhir, $jumlah_halaman, $jumlah_baris, $skor_auto, $skor_auto, $skor_auto, $predikat, $catatan);
             if (mysqli_stmt_execute($stmt)) {
-                $alert_msg = 'Setoran Ziyadah berhasil disimpan!';
+                if ($predikat !== 'Mengulang') {
+                    sinkron_progres_ziyadah($conn, $santri_id, $jumlah_halaman);
+                }
+                $alert_msg = 'Setoran Ziyadah berhasil disimpan & progres Target Tahfidz otomatis diperbarui!';
 
                 $q_akum = mysqli_query($conn, "SELECT COALESCE(SUM(jumlah_halaman),0) AS tot_hal, (SELECT nama_santri FROM santri WHERE id=$santri_id) AS nm FROM setoran_tahfidz WHERE santri_id=$santri_id AND jenis_setoran='Ziyadah'");
                 if ($q_akum && ($r_akum = mysqli_fetch_assoc($q_akum))) {
@@ -63,10 +66,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
             }
             mysqli_stmt_close($stmt);
         } else {
+            // Ambil data lama untuk hitung selisih sinkronisasi ke Target Tahfidz
+            $old_res = mysqli_query($conn, "SELECT santri_id, jumlah_halaman, predikat FROM setoran_tahfidz WHERE id=$id LIMIT 1");
+            $old_row = $old_res ? mysqli_fetch_assoc($old_res) : null;
+
             $stmt = mysqli_prepare($conn, "UPDATE setoran_tahfidz SET santri_id=?, pengajar_id=?, tanggal=?, jenis_setoran=?, juz=?, surah_awal=?, ayat_awal=?, surah_akhir=?, ayat_akhir=?, jumlah_halaman=?, jumlah_baris=?, nilai_kelancaran=?, nilai_tajwid=?, nilai_makhraj=?, predikat=?, catatan=? WHERE id=?");
             mysqli_stmt_bind_param($stmt, 'iissisisidiiiissi', $santri_id, $pengajar_id, $tanggal, $jenis_setoran, $juz, $surah_awal, $ayat_awal, $surah_akhir, $ayat_akhir, $jumlah_halaman, $jumlah_baris, $skor_auto, $skor_auto, $skor_auto, $predikat, $catatan, $id);
             if (mysqli_stmt_execute($stmt)) {
-                $alert_msg = 'Data setoran Ziyadah berhasil diperbarui!';
+                $old_sid = (int) ($old_row['santri_id'] ?? 0);
+                $old_eff = ($old_row && ($old_row['predikat'] ?? '') !== 'Mengulang') ? (float) $old_row['jumlah_halaman'] : 0.0;
+                $new_eff = ($predikat !== 'Mengulang') ? $jumlah_halaman : 0.0;
+                if ($old_sid > 0 && $old_sid !== $santri_id) {
+                    if ($old_eff > 0) sinkron_progres_ziyadah($conn, $old_sid, -$old_eff);
+                    if ($new_eff > 0) sinkron_progres_ziyadah($conn, $santri_id, $new_eff);
+                } else {
+                    sinkron_progres_ziyadah($conn, $santri_id, $new_eff - $old_eff);
+                }
+                $alert_msg = 'Data setoran Ziyadah berhasil diperbarui & progres Target Tahfidz disinkronkan!';
             } else {
                 $alert_msg  = 'Gagal memperbarui setoran: ' . mysqli_error($conn);
                 $alert_type = 'danger';
@@ -75,18 +91,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         }
     } elseif ($aksi === 'hapus') {
         $id = (int) ($_POST['id'] ?? 0);
+        $old_res = mysqli_query($conn, "SELECT santri_id, jumlah_halaman, predikat FROM setoran_tahfidz WHERE id=$id AND jenis_setoran='Ziyadah' LIMIT 1");
+        $old_row = $old_res ? mysqli_fetch_assoc($old_res) : null;
+
         $stmt = mysqli_prepare($conn, "DELETE FROM setoran_tahfidz WHERE id=? AND jenis_setoran='Ziyadah'");
         mysqli_stmt_bind_param($stmt, 'i', $id);
-        mysqli_stmt_execute($stmt);
+        if (mysqli_stmt_execute($stmt) && $old_row && ($old_row['predikat'] ?? '') !== 'Mengulang') {
+            sinkron_progres_ziyadah($conn, (int) $old_row['santri_id'], -(float) $old_row['jumlah_halaman']);
+        }
         mysqli_stmt_close($stmt);
-        $alert_msg = 'Data setoran Ziyadah berhasil dihapus!';
+        $alert_msg = 'Data setoran Ziyadah berhasil dihapus & progres Target Tahfidz diperbarui!';
     }
 }
 
 // Daftar Santri, Pengajar, Halaqah & Setoran Terakhir Tiap Santri (untuk Auto-Resume Surah & Juz)
 $where_ortu = ($role === 'orang_tua') ? "AND s.id_user_orang_tua = $user_id" : "";
 $list_santri = [];
-$res_s = mysqli_query($conn, "SELECT id, nama_santri, pengajar_id FROM santri s WHERE status_santri='Aktif' $where_ortu ORDER BY nama_santri ASC");
+$res_s = mysqli_query($conn, "SELECT id, nama_santri, pengajar_id FROM santri s WHERE status_santri='Aktif' AND kategori_halaqah='Tahfidz Lanjutan' $where_ortu ORDER BY nama_santri ASC");
 while ($r = mysqli_fetch_assoc($res_s)) {
     $list_santri[] = $r;
 }
@@ -456,7 +477,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                                         <select name="santri_id" id="zy_santri" class="form-select" required>
                                             <?php foreach ($list_santri as $s): ?>
                                                 <option value="<?= (int) $s['id'] ?>" data-pengajar="<?= (int) $s['pengajar_id'] ?>">
-                                                    #<?= (int) $s['id'] ?> — <?= e($s['nama_santri']) ?>
+                                                    <?= e($s['nama_santri']) ?>
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>

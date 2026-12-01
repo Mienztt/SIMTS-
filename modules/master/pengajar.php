@@ -4,7 +4,7 @@
  * Modul Master Data Asatidzah / Guru & Kelompok Halaqah (Wizard SIATA + Pas Foto + Multi-Status)
  */
 require_once __DIR__ . '/../../config/koneksi.php';
-cek_role(['admin', 'pengajar']);
+cek_role(['admin']);
 
 $page_title = 'Master Data Asatidzah & Halaqah';
 $alert_msg  = '';
@@ -17,12 +17,15 @@ if (!is_dir($upload_dir_pgj)) {
 }
 
 $daftar_spesialisasi = [
-    'Musyrif Halaqah Tahsin (Dasar)',
-    'Musyrif Halaqah Tahfidz (Lanjutan)',
-    'Musyrif Pendamping Asrama',
-    'Pimpinan Pesantren / Mudir',
-    'Petugas Rekapitulasi Internal',
-    'Pengajar Akademik / Kitab',
+    'Pimpinan / Mudir (Halaqah Subuh Fleksibel)',
+    'Musyrif Halaqah Tahsin Dasar (Iqra & Pelancaran)',
+    'Musyrif Halaqah Talaqqi Al-Qur\'an (Setoran)',
+    'Pengajar Bahasa Arab & Halaqah Fleksibel',
+    'Pengajar Akademik (Matematika, dll)',
+    'Musyrif Talaqqi Al-Qur\'an & Halaqah Siang/Sore (B. Jepang, B. Inggris)',
+    'Musyrif Halaqah Siang/Sore (Hadis, Khat, dll)',
+    'Musyrif Halaqah Siang/Sore (Doa-doa, Hadis, dll)',
+    'Staf Multimedia & Pembina Santri',
 ];
 
 $daftar_status_pengajar = [
@@ -99,6 +102,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         $kota_alamat         = trim($_POST['kota_alamat'] ?? 'Kab. Bandung');
         $tanggal_bergabung   = !empty($_POST['tanggal_bergabung']) ? $_POST['tanggal_bergabung'] : date('Y-m-d');
         $status              = in_array($_POST['status'] ?? '', $daftar_status_pengajar, true) ? $_POST['status'] : 'Aktif';
+        $santri_id_raw       = (int) ($_POST['santri_id'] ?? 0);
+        $santri_id_val       = $santri_id_raw > 0 ? $santri_id_raw : null;
 
         $old_foto = null;
         if ($aksi === 'edit_pengajar' && $id > 0) {
@@ -120,15 +125,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
                 $nip_auto = (string) $next_no;
 
                 $sql_ins = "INSERT INTO pengajar (
-                    nip, nama_pengajar, foto, nik, jenis_kelamin, tempat_lahir, tanggal_lahir,
+                    santri_id, nip, nama_pengajar, foto, nik, jenis_kelamin, tempat_lahir, tanggal_lahir,
                     pendidikan_terakhir, jumlah_hafalan_juz, spesialisasi, no_hp, email,
                     alamat, kota_alamat, tanggal_bergabung, status
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                 $stmt = mysqli_prepare($conn, $sql_ins);
                 mysqli_stmt_bind_param(
                     $stmt,
-                    'ssssssssisssssss',
-                    $nip_auto, $nama_pengajar, $foto_final, $nik, $jenis_kelamin, $tempat_lahir, $tanggal_lahir,
+                    'issssssssisssssss',
+                    $santri_id_val, $nip_auto, $nama_pengajar, $foto_final, $nik, $jenis_kelamin, $tempat_lahir, $tanggal_lahir,
                     $pendidikan_terakhir, $jumlah_hafalan_juz, $spesialisasi, $no_hp, $email,
                     $alamat, $kota_alamat, $tanggal_bergabung, $status
                 );
@@ -136,6 +141,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
                     $new_id = (int) mysqli_insert_id($conn);
                     if ($new_id > 0) {
                         mysqli_query($conn, "UPDATE pengajar SET nip = '$new_id' WHERE id = $new_id");
+                    }
+                    if ($santri_id_val !== null) {
+                        $st_sync_s = mysqli_prepare($conn, "UPDATE santri SET nama_santri=?, jenis_kelamin=?, tempat_lahir=?, tanggal_lahir=?, total_hafalan_juz=? WHERE id=?");
+                        if ($st_sync_s) {
+                            $juz_dbl = (float) $jumlah_hafalan_juz;
+                            mysqli_stmt_bind_param($st_sync_s, 'ssssdi', $nama_pengajar, $jenis_kelamin, $tempat_lahir, $tanggal_lahir, $juz_dbl, $santri_id_val);
+                            @mysqli_stmt_execute($st_sync_s);
+                            mysqli_stmt_close($st_sync_s);
+                        }
                     }
                     $alert_msg = "Data Asatidz \"$nama_pengajar\" (Status: $status) berhasil ditambahkan!";
                 } else {
@@ -146,20 +160,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
             } else {
                 $nip_simple = (string) $id;
                 $sql_upd = "UPDATE pengajar SET
-                    nip=?, nama_pengajar=?, foto=?, nik=?, jenis_kelamin=?, tempat_lahir=?, tanggal_lahir=?,
+                    santri_id=?, nip=?, nama_pengajar=?, foto=?, nik=?, jenis_kelamin=?, tempat_lahir=?, tanggal_lahir=?,
                     pendidikan_terakhir=?, jumlah_hafalan_juz=?, spesialisasi=?, no_hp=?, email=?,
                     alamat=?, kota_alamat=?, tanggal_bergabung=?, status=?
                     WHERE id=?";
                 $stmt = mysqli_prepare($conn, $sql_upd);
                 mysqli_stmt_bind_param(
                     $stmt,
-                    'ssssssssisssssssi',
-                    $nip_simple, $nama_pengajar, $foto_final, $nik, $jenis_kelamin, $tempat_lahir, $tanggal_lahir,
+                    'issssssssisssssssi',
+                    $santri_id_val, $nip_simple, $nama_pengajar, $foto_final, $nik, $jenis_kelamin, $tempat_lahir, $tanggal_lahir,
                     $pendidikan_terakhir, $jumlah_hafalan_juz, $spesialisasi, $no_hp, $email,
                     $alamat, $kota_alamat, $tanggal_bergabung, $status,
                     $id
                 );
                 if (mysqli_stmt_execute($stmt)) {
+                    if ($santri_id_val !== null) {
+                        $st_sync_s = mysqli_prepare($conn, "UPDATE santri SET nama_santri=?, jenis_kelamin=?, tempat_lahir=?, tanggal_lahir=?, total_hafalan_juz=? WHERE id=?");
+                        if ($st_sync_s) {
+                            $juz_dbl = (float) $jumlah_hafalan_juz;
+                            mysqli_stmt_bind_param($st_sync_s, 'ssssdi', $nama_pengajar, $jenis_kelamin, $tempat_lahir, $tanggal_lahir, $juz_dbl, $santri_id_val);
+                            @mysqli_stmt_execute($st_sync_s);
+                            mysqli_stmt_close($st_sync_s);
+                        }
+                    }
                     $alert_msg = "Data Asatidz \"$nama_pengajar\" (Status: $status) berhasil diperbarui!";
                 } else {
                     $alert_msg  = 'Gagal memperbarui pengajar: ' . mysqli_error($conn);
@@ -254,17 +277,32 @@ $filter_spes_pgj   = trim($_GET['spesialisasi'] ?? '');
 
 $where_pgj = ["1=1"];
 if (in_array($filter_status_pgj, $daftar_status_pengajar, true)) {
-    $where_pgj[] = "status = '" . mysqli_real_escape_string($conn, $filter_status_pgj) . "'";
+    $where_pgj[] = "p.status = '" . mysqli_real_escape_string($conn, $filter_status_pgj) . "'";
 }
 if (in_array($filter_spes_pgj, $daftar_spesialisasi, true)) {
-    $where_pgj[] = "spesialisasi = '" . mysqli_real_escape_string($conn, $filter_spes_pgj) . "'";
+    $where_pgj[] = "p.spesialisasi = '" . mysqli_real_escape_string($conn, $filter_spes_pgj) . "'";
 }
 $where_pgj_sql = implode(' AND ', $where_pgj);
 
-$res_pengajar = mysqli_query($conn, "SELECT * FROM pengajar WHERE $where_pgj_sql ORDER BY id ASC");
+$res_pengajar = mysqli_query($conn, "
+    SELECT p.*, sa.nis AS alumni_nis, sa.tahun_angkatan AS alumni_angkatan, sa.total_hafalan_juz AS alumni_juz
+    FROM pengajar p
+    LEFT JOIN santri sa ON p.santri_id = sa.id
+    WHERE $where_pgj_sql
+    ORDER BY p.id ASC
+");
 $filtered_pengajar = [];
 while ($r = mysqli_fetch_assoc($res_pengajar)) {
     $filtered_pengajar[] = $r;
+}
+
+// Daftar Santri Lulus / Alumni untuk opsi sinkronisasi Alumni -> Pengurus
+$list_alumni_opt = [];
+$res_al_opt = mysqli_query($conn, "SELECT id, nis, nama_santri, tahun_angkatan, total_hafalan_juz FROM santri WHERE status_santri IN ('Lulus', 'Alumni') ORDER BY id ASC");
+if ($res_al_opt) {
+    while ($ao = mysqli_fetch_assoc($res_al_opt)) {
+        $list_alumni_opt[] = $ao;
+    }
 }
 
 // Daftar seluruh pengajar untuk dropdown Halaqah
@@ -430,8 +468,13 @@ include __DIR__ . '/../../includes/sidebar.php';
                         <tr>
                             <td class="text-center fw-bold"><?= $no++ ?></td>
                             <td>
-                                <div class="fw-bold" style="color:#1e293b; font-size:1rem;">
-                                    <?= e($row['nama_pengajar']) ?>
+                                <div class="fw-bold d-flex align-items-center flex-wrap gap-1" style="color:#1e293b; font-size:1rem;">
+                                    <span><?= e($row['nama_pengajar']) ?></span>
+                                    <?php if (!empty($row['santri_id'])): ?>
+                                        <span class="badge rounded-pill" style="background:#e6f4f1;color:#0f4c45;border:1px solid #b5dcd5;font-size:0.68rem;">
+                                            <i class="fa-solid fa-graduation-cap me-1"></i>Alumni Angk. <?= e($row['alumni_angkatan'] ?: '-') ?> (NIS <?= e($row['alumni_nis'] ?: $row['santri_id']) ?>)
+                                        </span>
+                                    <?php endif; ?>
                                 </div>
                                 <small class="text-muted">
                                     <?= $row['jenis_kelamin'] === 'P' ? 'Ustadzah (P)' : 'Ustadz (L)' ?>
@@ -614,7 +657,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                                 <div class="row mb-3 align-items-center">
                                     <label class="col-sm-3 col-form-label">Nama Lengkap &amp; Gelar <span class="text-danger">*</span></label>
                                     <div class="col-sm-9">
-                                        <input type="text" name="nama_pengajar" id="pgj_nama_pengajar" class="form-control" placeholder="Contoh: Ust. Ahmad Fauzi, Lc." required>
+                                        <input type="text" name="nama_pengajar" id="pgj_nama_pengajar" class="form-control" placeholder="Contoh: Ustadz Abdul Fatah" required>
                                     </div>
                                 </div>
                                 <div class="row mb-3 align-items-center">
@@ -698,7 +741,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                                         <input type="number" name="jumlah_hafalan_juz" id="pgj_jumlah_hafalan_juz" class="form-control" value="30" min="0" max="30">
                                     </div>
                                 </div>
-                                <div class="row mb-1 align-items-center">
+                                <div class="row mb-3 align-items-center">
                                     <label class="col-sm-3 col-form-label">Peran / Spesialisasi</label>
                                     <div class="col-sm-9">
                                         <select name="spesialisasi" id="pgj_spesialisasi" class="form-select">
@@ -706,6 +749,20 @@ include __DIR__ . '/../../includes/sidebar.php';
                                                 <option value="<?= e($sp) ?>"><?= e($sp) ?></option>
                                             <?php endforeach; ?>
                                         </select>
+                                    </div>
+                                </div>
+                                <div class="row mb-1 align-items-center">
+                                    <label class="col-sm-3 col-form-label">Sinkron Alumni Santri</label>
+                                    <div class="col-sm-9">
+                                        <select name="santri_id" id="pgj_santri_id" class="form-select">
+                                            <option value="">-- Bukan Alumni / Tidak Dihubungkan --</option>
+                                            <?php foreach ($list_alumni_opt as $ao): ?>
+                                                <option value="<?= (int) $ao['id'] ?>">
+                                                    NIS <?= e($ao['nis']) ?> &mdash; <?= e($ao['nama_santri']) ?> (Angk. <?= e($ao['tahun_angkatan']) ?> &bull; <?= (float) $ao['total_hafalan_juz'] ?> Juz)
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <div class="form-text">Jika pengurus ini berasal dari alumni santri, hubungkan agar nama &amp; jumlah hafalan tersinkron otomatis dengan Data Santri.</div>
                                     </div>
                                 </div>
                             </div>
@@ -846,8 +903,8 @@ include __DIR__ . '/../../includes/sidebar.php';
                     <div class="mb-0">
                         <label class="form-label">Target Program</label>
                         <select name="target_program" class="form-select">
-                            <option value="Tahsin Dasar">Tahsin Dasar</option>
-                            <option value="Tahfidz Lanjutan" selected>Tahfidz Lanjutan</option>
+                            <option value="Tahsin Dasar">Tahsin Dasar (Iqra &amp; Pelancaran)</option>
+                            <option value="Talaqqi Al-Qur'an" selected>Talaqqi Al-Qur'an (Setoran)</option>
                         </select>
                     </div>
                 </div>
@@ -1038,6 +1095,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('pgj_pendidikan_terakhir').value = d.pendidikan_terakhir || '';
             document.getElementById('pgj_jumlah_hafalan_juz').value  = d.jumlah_hafalan_juz || 30;
             document.getElementById('pgj_spesialisasi').value        = d.spesialisasi || 'Musyrif Halaqah Tahfidz (Lanjutan)';
+            document.getElementById('pgj_santri_id').value           = d.santri_id || '';
             document.getElementById('pgj_tanggal_bergabung').value   = d.tanggal_bergabung || '';
             document.getElementById('pgj_status').value              = d.status || 'Aktif';
 
@@ -1088,6 +1146,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <tr><th style="background:#f8fafc;">Kontak / WhatsApp</th><td>${esc(d.no_hp || '-')} ${d.email ? '(' + esc(d.email) + ')' : ''}</td></tr>
                         <tr><th style="background:#f8fafc;">Alamat Domisili</th><td>${esc(d.alamat || '-')}, ${esc(d.kota_alamat || '')}</td></tr>
                         <tr><th style="background:#f8fafc;">Tanggal Bergabung</th><td>${esc(d.tanggal_bergabung || '-')}</td></tr>
+                        ${d.santri_id ? `<tr><th style="background:#eef7f5;color:#0f3d38;">Riwayat Alumni Santri</th><td><span class="badge bg-success me-1">Alumni Santri</span> NIS ${esc(d.alumni_nis || d.santri_id)} &bull; Angkatan ${esc(d.alumni_angkatan || '-')} (Tersinkron dengan Data Santri)</td></tr>` : ''}
                     </table>
                 </div>
             </div>

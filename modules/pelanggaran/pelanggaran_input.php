@@ -366,7 +366,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                                         <select name="santri_id" id="plg_santri" class="form-select" required>
                                             <?php foreach ($list_santri as $s): ?>
                                                 <option value="<?= (int) $s['id'] ?>" data-pengajar="<?= (int) $s['pengajar_id'] ?>">
-                                                    #<?= (int) $s['id'] ?> — <?= e($s['nama_santri']) ?>
+                                                    <?= e($s['nama_santri']) ?>
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>

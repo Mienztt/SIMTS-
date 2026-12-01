@@ -4,7 +4,7 @@
  * Modul Kelola Master Butir Amalan Mutaba'ah Yaumiyah (Kode Otomatis + Card Besar Gaya SIATA)
  */
 require_once __DIR__ . '/../../config/koneksi.php';
-cek_role(['admin', 'pengajar']);
+cek_role(['admin']);
 
 $page_title = 'Master Data Mutaba\'ah Yaumiyah';
 $alert_msg  = '';
@@ -111,7 +111,7 @@ include __DIR__ . '/../../includes/sidebar.php';
         <h3 class="fw-bold mb-1" style="color:#0b2220;">
             <i class="fa-solid fa-list-check me-2" style="color:#236a6e;"></i>Master Data Mutaba'ah Yaumiyah
         </h3>
-        <div class="text-muted">Kelola daftar butir ibadah harian santri beserta target pelaksanaan dan bobot poin amalan</div>
+        <div class="text-muted">Kelola daftar butir ibadah harian santri (Shalat Wajib 5 Waktu, Sunnah/Rawatib, Halaqoh &amp; Piket)</div>
     </div>
     <div class="d-flex flex-wrap gap-2">
         <button type="button" class="btn btn-siata-teal shadow-sm" id="btnOpenNewAmalan">
@@ -150,9 +150,9 @@ include __DIR__ . '/../../includes/sidebar.php';
     <div class="col-md-6 col-xl-3">
         <div class="siata-kpi-card" style="--kpi-accent:#16a34a;">
             <div>
-                <div class="siata-kpi-title">Ibadah Wajib &amp; Sunnah</div>
-                <div class="siata-kpi-value text-success"><?= (int) $kat_counts['Ibadah Wajib'] + (int) $kat_counts['Ibadah Sunnah'] ?></div>
-                <div class="siata-kpi-sub">Shalat berjamaah, tahajud, dhuha</div>
+                <div class="siata-kpi-title">Ibadah Wajib</div>
+                <div class="siata-kpi-value text-success"><?= (int) $kat_counts['Ibadah Wajib'] ?></div>
+                <div class="siata-kpi-sub">Shalat 5 waktu berjamaah</div>
             </div>
             <div class="siata-kpi-icon" style="background:#dcfce7; color:#16a34a;">
                 <i class="fa-solid fa-mosque"></i>
@@ -162,9 +162,9 @@ include __DIR__ . '/../../includes/sidebar.php';
     <div class="col-md-6 col-xl-3">
         <div class="siata-kpi-card" style="--kpi-accent:#2563eb;">
             <div>
-                <div class="siata-kpi-title">Tilawah, Dzikir &amp; Adab</div>
-                <div class="siata-kpi-value text-primary"><?= (int) $kat_counts['Tilawah & Dzikir'] + (int) $kat_counts['Adab & Akhlak'] ?></div>
-                <div class="siata-kpi-sub">Al-Ma'tsurat, wirid &amp; akhlak</div>
+                <div class="siata-kpi-title">Ibadah Sunnah &amp; Rawatib</div>
+                <div class="siata-kpi-value text-primary"><?= (int) $kat_counts['Ibadah Sunnah'] ?></div>
+                <div class="siata-kpi-sub">Tahajjud, Dhuha, QS-BI, Shaum</div>
             </div>
             <div class="siata-kpi-icon" style="background:#dbeafe; color:#2563eb;">
                 <i class="fa-solid fa-hands-praying"></i>
@@ -174,12 +174,12 @@ include __DIR__ . '/../../includes/sidebar.php';
     <div class="col-md-6 col-xl-3">
         <div class="siata-kpi-card" style="--kpi-accent:#d97706;">
             <div>
-                <div class="siata-kpi-title">Maksimal Poin / Hari</div>
-                <div class="siata-kpi-value" style="color:#d97706;">+<?= $total_max_poin ?></div>
-                <div class="siata-kpi-sub">Jika seluruh amalan tuntas</div>
+                <div class="siata-kpi-title">Halaqoh &amp; Piket</div>
+                <div class="siata-kpi-value" style="color:#d97706;"><?= (int) $kat_counts['Tilawah & Dzikir'] + (int) $kat_counts['Adab & Akhlak'] ?></div>
+                <div class="siata-kpi-sub">Halaqoh harian &amp; adab asrama</div>
             </div>
             <div class="siata-kpi-icon" style="background:#fef3c7; color:#d97706;">
-                <i class="fa-solid fa-star"></i>
+                <i class="fa-solid fa-book-quran"></i>
             </div>
         </div>
     </div>
@@ -219,9 +219,8 @@ include __DIR__ . '/../../includes/sidebar.php';
                     <th>Nama Amalan / Ibadah Harian</th>
                     <th>Kategori</th>
                     <th>Target Harian</th>
-                    <th class="text-center">Bobot Poin</th>
                     <th>Status</th>
-                    <th class="text-center" style="width: 120px;">Action</th>
+                    <th class="text-center" style="width: 120px;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -239,11 +238,6 @@ include __DIR__ . '/../../includes/sidebar.php';
                     <td class="fw-bold text-dark" style="font-size:1rem;"><?= e($row['nama_amalan']) ?></td>
                     <td><span class="badge <?= $badge_kat ?> px-3 py-2"><?= e($row['kategori']) ?></span></td>
                     <td class="fw-medium text-secondary"><?= e($row['target_harian']) ?></td>
-                    <td class="text-center">
-                        <span class="badge bg-success-subtle text-success border border-success fw-bold px-3 py-2">
-                            +<?= (int) $row['poin_amalan'] ?> Poin
-                        </span>
-                    </td>
                     <td>
                         <span class="badge <?= $row['status_aktif'] === 'Aktif' ? 'bg-success' : 'bg-secondary' ?> px-3 py-1">
                             <?= e($row['status_aktif']) ?>
@@ -289,13 +283,14 @@ include __DIR__ . '/../../includes/sidebar.php';
 
                 <div class="modal-body p-4">
                     <div class="siata-wizard-box">
-                        <div class="siata-wizard-box-header">Rincian Butir Ibadah &amp; Bobot Poin</div>
+                        <div class="siata-wizard-box-header">Rincian Butir Ibadah Harian</div>
                         <div class="siata-wizard-box-body">
                             <input type="hidden" name="kode_amalan" id="am_kode" value="<?= e($next_mtb_kode) ?>">
+                            <input type="hidden" name="poin_amalan" id="am_poin" value="1">
                             <div class="row g-3">
                                 <div class="col-md-12">
                                     <label class="form-label">Nama Amalan / Ibadah Harian <span class="text-danger">*</span></label>
-                                    <input type="text" name="nama_amalan" id="am_nama" class="form-control" placeholder="Contoh: Shalat Tahajud & Witir Berjamaah" required>
+                                    <input type="text" name="nama_amalan" id="am_nama" class="form-control" placeholder="Contoh: Shalat Tahajjud" required>
                                 </div>
                                 <div class="col-md-5">
                                     <label class="form-label">Kategori Ibadah</label>
@@ -305,15 +300,11 @@ include __DIR__ . '/../../includes/sidebar.php';
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
-                                <div class="col-md-7">
+                                <div class="col-md-4">
                                     <label class="form-label">Target Harian</label>
-                                    <input type="text" name="target_harian" id="am_target" class="form-control" value="Setiap Hari" placeholder="Contoh: 5 Waktu / 8 Rakaat" required>
+                                    <input type="text" name="target_harian" id="am_target" class="form-control" value="Setiap Hari" placeholder="Contoh: Berjamaah di Masjid" required>
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Bobot Poin</label>
-                                    <input type="number" name="poin_amalan" id="am_poin" class="form-control fw-bold" value="15" min="1" required>
-                                </div>
-                                <div class="col-md-6">
+                                <div class="col-md-3">
                                     <label class="form-label">Status</label>
                                     <select name="status_aktif" id="am_status" class="form-select">
                                         <option value="Aktif">Aktif</option>

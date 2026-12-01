@@ -83,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
 
 // Ambil Daftar Santri & Penguji
 $list_santri = [];
-$res_s = mysqli_query($conn, "SELECT id, nis, nama_santri, pengajar_id FROM santri WHERE status_santri='Aktif' ORDER BY nama_santri ASC");
+$res_s = mysqli_query($conn, "SELECT id, nis, nama_santri, pengajar_id FROM santri WHERE status_santri='Aktif' AND kategori_halaqah='Tahfidz Lanjutan' ORDER BY nama_santri ASC");
 while ($r = mysqli_fetch_assoc($res_s)) {
     $list_santri[] = $r;
 }
@@ -378,7 +378,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                                                     <option value="<?= (int) $s['id'] ?>"
                                                             data-pengajar="<?= (int) $s['pengajar_id'] ?>"
                                                             <?= ($preselect_santri === (int) $s['id']) ? 'selected' : '' ?>>
-                                                        #<?= (int) $s['id'] ?> — <?= e($s['nama_santri']) ?>
+                                                        <?= e($s['nama_santri']) ?>
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select>

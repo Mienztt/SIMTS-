@@ -16,7 +16,7 @@ $id_rapor = (int) ($_GET['id'] ?? 1);
 $res_lembaga = mysqli_query($conn, "SELECT * FROM lembaga ORDER BY id ASC LIMIT 1");
 $lembaga     = mysqli_fetch_assoc($res_lembaga) ?: [
     'nama_lembaga'   => "Rumah Qur'an Qurthuba",
-    'mudir_pimpinan' => 'Ust. Ridwan Kamal',
+    'mudir_pimpinan' => 'Ustadz Ridwan Kamal',
     'alamat'         => 'Perum. Griya Ranca Indah 1 Blok B1, No. 7 Kel. Jelegong, Kec. Rancaekek',
     'kota'           => 'Kab. Bandung',
     'telepon'        => '081394352631',
@@ -72,9 +72,7 @@ if ($res_plg) {
 }
 
 $detail          = rapor_parse_detail($rapor, $plg_rows);
-$periode_tampil  = !empty($rapor['periode_laporan'])
-    ? $rapor['periode_laporan']
-    : rapor_default_periode($rapor['semester'], $rapor['tahun_ajaran']);
+$periode_tampil  = rapor_bersih_periode($rapor['periode_laporan'] ?? '', $rapor['semester'], $rapor['tahun_ajaran']);
 
 // Nomor Induk Santri (3 digit rapi seperti pada dokumen asli: 006 / 019)
 $raw_nis = trim((string) ($rapor['nis'] ?? ''));
@@ -267,11 +265,11 @@ function render_kop_qurthuba(string $logo_url): void
             margin-top: 2px;
         }
 
-        /* Judul Laporan & Biodata Bullet Persis Dokumen Asli */
+        /* Judul Laporan & Biodata Bullet Persis Dokumen Asli (Font Diperjelas) */
         .judul-laporan {
             text-align: center;
             font-weight: 700;
-            font-size: 11.5pt;
+            font-size: 12.5pt;
             line-height: 1.55;
             text-transform: uppercase;
             margin-top: 6px;
@@ -280,7 +278,7 @@ function render_kop_qurthuba(string $logo_url): void
         }
 
         .periode-baris {
-            font-size: 11pt;
+            font-size: 11.5pt;
             margin-bottom: 6px;
             color: #111111;
         }
@@ -289,8 +287,8 @@ function render_kop_qurthuba(string $logo_url): void
             list-style-type: disc;
             padding-left: 26px;
             margin-bottom: 18px;
-            font-size: 11pt;
-            line-height: 1.65;
+            font-size: 11.5pt;
+            line-height: 1.68;
         }
 
         .biodata-list li {
@@ -299,7 +297,7 @@ function render_kop_qurthuba(string $logo_url): void
 
         /* Heading Bagian Romawi & Sub-Bagian */
         .bab-heading {
-            font-size: 12pt;
+            font-size: 12.5pt;
             font-weight: 700;
             text-transform: uppercase;
             margin-top: 16px;
@@ -309,7 +307,7 @@ function render_kop_qurthuba(string $logo_url): void
         }
 
         .sub-heading {
-            font-size: 11pt;
+            font-size: 11.5pt;
             font-weight: 700;
             text-transform: uppercase;
             margin-top: 10px;
@@ -328,7 +326,7 @@ function render_kop_qurthuba(string $logo_url): void
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 14px;
-            font-size: 10.8pt;
+            font-size: 11.3pt;
             color: #111111;
         }
 
@@ -654,7 +652,7 @@ function render_kop_qurthuba(string $logo_url): void
                         <?= e($lembaga['kota'] ?: 'Bandung') ?>, <?= e(format_tgl_cetak_indo($rapor['tanggal_terbit'] ?? null)) ?><br>
                         Pimpinan <?= e($lembaga['nama_lembaga']) ?>
                         <div class="ruang-ttd"></div>
-                        <strong><u><?= e($lembaga['mudir_pimpinan'] ?: 'Ust. Ridwan Kamal') ?></u></strong>
+                        <strong><u><?= e($lembaga['mudir_pimpinan'] ?: 'Ustadz Ridwan Kamal') ?></u></strong>
                     </td>
                 </tr>
             </table>

@@ -29,7 +29,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($username === '' || $password === '') {
         $error_msg = 'Username dan Password wajib diisi!';
     } else {
-        $lookup_username = ($username === 'wali') ? 'orang_tua' : $username;
+        $alias_map = [
+            'wali'      => 'ortu_rizal',
+            'orang_tua' => 'ortu_rizal',
+            'pengajar'  => 'fatah',
+        ];
+        $lookup_username = $alias_map[$username] ?? $username;
         $stmt = mysqli_prepare($conn, "SELECT id, nama_lengkap, username, password, role, jabatan_label, foto, status_aktif FROM users WHERE username = ? LIMIT 1");
         mysqli_stmt_bind_param($stmt, 's', $lookup_username);
         mysqli_stmt_execute($stmt);
@@ -504,12 +509,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="modal-body small p-3">
                     <p class="mb-2">Sistem Informasi Manajemen Santri (SIMS) dikelola resmi oleh <strong>Rumah Qur'an Qurthuba</strong>.</p>
                     <hr class="my-2">
-                    <div class="fw-semibold text-secondary mb-1">Akun Demo Pengujian:</div>
+                    <div class="fw-semibold text-secondary mb-1">Akun Akses Sistem:</div>
                     <ul class="ps-3 mb-0">
-                        <li>Admin: <code>admin</code> / <code>admin123</code></li>
-                        <li>Pengajar: <code>pengajar</code> / <code>pengajar123</code></li>
-                        <li>Orang Tua (Al-Fatih): <code>orang_tua</code> / <code>orang_tua123</code></li>
-                        <li>Orang Tua Lain (1 Akun = 1 Anak): <code>ortu_najwa31</code> / <code>123456</code></li>
+                        <li>Admin / Mudir: <code>admin</code> / <code>admin123</code></li>
+                        <li>Pengajar (2 Halaqah): <code>dicky</code> (Tahsin Dasar) &amp; <code>fatah</code> (Talaqqi Al-Qur'an) — pass: <code>123456</code></li>
+                        <li>Orang Tua (1 Akun = 1 Anak): <code>ortu_rizal</code>, <code>ortu_akmal</code>, <code>ortu_alif</code>, dst. (pass: <code>123456</code>)</li>
                     </ul>
                 </div>
             </div>

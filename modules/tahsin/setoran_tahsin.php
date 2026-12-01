@@ -13,15 +13,16 @@ $alert_msg  = '';
 $alert_type = 'success';
 
 $daftar_jilid = [
-    'Iqra / Pra-Tahsin Dasar',
-    'Qurthuba Jilid 1',
-    'Qurthuba Jilid 2',
-    'Qurthuba Jilid 3',
-    'Qurthuba Jilid 4',
-    'Qurthuba Jilid 5',
-    'Qurthuba Jilid 6',
-    'Al-Qur\'an / Gharib',
+    'Iqra 1',
+    'Iqra 2',
+    'Iqra 3',
+    'Iqra 4',
+    'Iqra 5',
+    'Iqra 6',
+    'Pelancaran Baca Al-Qur\'an',
+    'Talaqqi Al-Qur\'an',
     'Al-Qur\'an / Tajwid',
+    'Al-Qur\'an / Gharib',
 ];
 
 $daftar_predikat_tahsin = ['Lancar', 'Kurang Lancar', 'Mengulang'];
@@ -36,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         $santri_id    = (int) ($_POST['santri_id'] ?? 1);
         $pengajar_id  = (int) ($_POST['pengajar_id'] ?? 1);
         $tanggal      = !empty($_POST['tanggal']) ? $_POST['tanggal'] : date('Y-m-d');
-        $metode_jilid = trim($_POST['metode_jilid'] ?? 'Qurthuba Jilid 1') ?: 'Qurthuba Jilid 1';
+        $metode_jilid = trim($_POST['metode_jilid'] ?? 'Iqra 1') ?: 'Iqra 1';
         $halaman      = trim($_POST['halaman'] ?? '1') ?: '1';
         $baris        = trim($_POST['baris'] ?? '1-15') ?: '1-15';
         $predikat     = in_array($_POST['predikat'] ?? '', $daftar_predikat_tahsin, true) ? $_POST['predikat'] : 'Lancar';
@@ -53,7 +54,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
             $stmt = mysqli_prepare($conn, "INSERT INTO setoran_tahsin (santri_id, pengajar_id, tanggal, metode_jilid, halaman, baris, nilai_makhraj, nilai_mad, nilai_ghunnah, predikat, catatan) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
             mysqli_stmt_bind_param($stmt, 'iissssiiiss', $santri_id, $pengajar_id, $tanggal, $metode_jilid, $halaman, $baris, $skor_auto, $skor_auto, $skor_auto, $predikat, $catatan);
             if (mysqli_stmt_execute($stmt)) {
-                $alert_msg = 'Setoran Tahsin berhasil disimpan!';
+                // Sinkronkan tahap jilid_tahsin terbaru pada tabel santri
+                $up_s = mysqli_prepare($conn, "UPDATE santri SET jilid_tahsin=? WHERE id=?");
+                if ($up_s) {
+                    mysqli_stmt_bind_param($up_s, 'si', $metode_jilid, $santri_id);
+                    mysqli_stmt_execute($up_s);
+                    mysqli_stmt_close($up_s);
+                }
+                $alert_msg = 'Setoran Tahsin berhasil disimpan & tahap bacaan santri tersinkron!';
             } else {
                 $alert_msg  = 'Gagal menyimpan setoran tahsin: ' . mysqli_error($conn);
                 $alert_type = 'danger';
@@ -416,7 +424,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                                                 <option value="<?= (int) $s['id'] ?>"
                                                         data-pengajar="<?= (int) $s['pengajar_id'] ?>"
                                                         data-jilid="<?= e($s['jilid_tahsin']) ?>">
-                                                    #<?= (int) $s['id'] ?> — <?= e($s['nama_santri']) ?> (<?= e($s['jilid_tahsin']) ?>)
+                                                    <?= e($s['nama_santri']) ?> (<?= e($s['jilid_tahsin']) ?>)
                                                 </option>
                                             <?php endforeach; ?>
                                         </select>

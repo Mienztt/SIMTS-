@@ -6,7 +6,8 @@
 require_once __DIR__ . '/../../config/koneksi.php';
 cek_role(['admin', 'pengajar']);
 
-$page_title = 'Master Data Santri';
+$is_admin   = (($_SESSION['role'] ?? '') === 'admin');
+$page_title = $is_admin ? 'Master Data Santri' : 'Data Santri';
 $alert_msg  = '';
 $alert_type = 'success';
 
@@ -112,8 +113,9 @@ function proses_upload_foto_santri(array $file, string $upload_dir, ?string $old
     return ['ok' => true, 'filename' => $new_name, 'msg' => ''];
 }
 
-// Proses CRUD Santri (Tambah, Edit, Hapus)
+// Proses CRUD Santri (Tambah, Edit, Hapus — Khusus Admin)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
+    cek_role(['admin']);
     $aksi = $_POST['aksi'];
 
     if ($aksi === 'tambah' || $aksi === 'edit') {
@@ -144,7 +146,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
         $nisn              = trim($_POST['nisn'] ?? '') ?: '-';
         $halaqah_id        = (int) ($_POST['halaqah_id'] ?? 1);
         $hlq_info          = $map_halaqah[$halaqah_id] ?? null;
-        $kelompok_musyrif  = $hlq_info['nama_halaqah'] ?? 'Kelompok Musyrif Ust. Ahmad Fauzi (Tahfidz Lanjutan A)';
+        $kelompok_musyrif  = $hlq_info['nama_halaqah'] ?? 'Tahsin Dasar (Iqra)';
         $pengajar_id       = (int) ($hlq_info['pengajar_id'] ?? 1);
         $kategori_input    = $_POST['kategori_halaqah'] ?? ($hlq_info['target_program'] ?? 'Tahsin Dasar');
         $kategori_halaqah  = in_array($kategori_input, $daftar_kategori_halaqah, true) ? $kategori_input : 'Tahsin Dasar';
@@ -290,6 +292,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
                         $hp_upd  = mysqli_real_escape_string($conn, $no_hp_orang_tua);
                         @mysqli_query($conn, "UPDATE users SET nama_lengkap='$nm_upd', jabatan_label='$lbl_upd', no_hp='$hp_upd' WHERE id=$id_user_orang_tua AND role='orang_tua'");
                     }
+                    // Sinkron 2 arah bila santri alumni ini juga terdaftar sebagai Pengurus / Musyrif
+                    $juz_pgj_sync = (int) round($total_hafalan_juz);
+                    $st_sync_pgj = mysqli_prepare($conn, "UPDATE pengajar SET nama_pengajar=?, jenis_kelamin=?, tempat_lahir=?, tanggal_lahir=?, jumlah_hafalan_juz=? WHERE santri_id=?");
+                    if ($st_sync_pgj) {
+                        mysqli_stmt_bind_param($st_sync_pgj, 'ssssii', $nama_santri, $jenis_kelamin, $tempat_lahir, $tanggal_lahir, $juz_pgj_sync, $id);
+                        @mysqli_stmt_execute($st_sync_pgj);
+                        mysqli_stmt_close($st_sync_pgj);
+                    }
                     $alert_msg = "Data santri \"$nama_santri\" (Status: $status_santri) berhasil diperbarui!";
                 } else {
                     $alert_msg  = 'Gagal memperbarui santri: ' . mysqli_error($conn);
@@ -375,10 +385,12 @@ if (in_array($filter_status, $daftar_status_santri, true)) {
 }
 $where_sql = implode(' AND ', $where_clauses);
 
-$sql_santri = "SELECT s.*, h.nama_halaqah, p.nama_pengajar
+$sql_santri = "SELECT s.*, h.nama_halaqah, p.nama_pengajar,
+                      pg_al.id AS pengurus_id, pg_al.spesialisasi AS pengurus_peran, pg_al.status AS pengurus_status
                FROM santri s
                LEFT JOIN halaqah h ON s.halaqah_id = h.id
                LEFT JOIN pengajar p ON s.pengajar_id = p.id
+               LEFT JOIN pengajar pg_al ON pg_al.santri_id = s.id
                WHERE $where_sql
                ORDER BY s.id ASC";
 $res_santri = mysqli_query($conn, $sql_santri);
@@ -395,14 +407,25 @@ include __DIR__ . '/../../includes/sidebar.php';
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
     <div>
         <h3 class="fw-bold mb-1" style="color:#0b2220;">
-            <i class="fa-solid fa-user-graduate me-2" style="color:#236a6e;"></i>Master Data Santri
+            <i class="fa-solid fa-user-graduate me-2" style="color:#236a6e;"></i><?= $is_admin ? 'Master Data Santri' : 'Data Santri' ?>
         </h3>
-        <div class="text-muted">Kelola biodata lengkap, pas foto, dan status keaktifan santri <strong><?= e($nama_lembaga_default) ?></strong></div>
+        <div class="text-muted">
+            <?= $is_admin
+                ? 'Kelola biodata lengkap, pas foto, dan status keaktifan santri '
+                : 'Direktori biodata, halaqah, dan status keaktifan santri (Mode Lihat — perubahan data induk oleh Admin) ' ?>
+            <strong><?= e($nama_lembaga_default) ?></strong>
+        </div>
     </div>
-    <div class="d-flex flex-wrap gap-2">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <?php if ($is_admin): ?>
         <button type="button" class="btn btn-siata-teal shadow-sm" id="btnOpenNewSantri">
             <i class="fa-solid fa-circle-plus me-2"></i>New Data Santri
         </button>
+        <?php else: ?>
+        <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill fw-semibold">
+            <i class="fa-solid fa-eye me-1 text-success"></i>Mode Lihat Saja
+        </span>
+        <?php endif; ?>
         <a href="santri.php" class="btn btn-outline-siata-teal" title="Muat Ulang Data">
             <i class="fa-solid fa-arrows-rotate me-2"></i>Refresh
         </a>
@@ -522,14 +545,24 @@ include __DIR__ . '/../../includes/sidebar.php';
                 <tr>
                     <td class="text-center fw-bold"><?= $no++ ?></td>
                     <td>
-                        <div class="fw-bold text-uppercase" style="color:#1e293b; letter-spacing:0.2px;">
-                            <?= e($row['nama_santri']) ?>
+                        <div class="fw-bold text-uppercase d-flex align-items-center flex-wrap gap-1" style="color:#1e293b; letter-spacing:0.2px;">
+                            <span><?= e($row['nama_santri']) ?></span>
+                            <?php if (!empty($row['pengurus_id'])): ?>
+                                <span class="badge rounded-pill text-bg-warning text-dark" style="font-size:0.68rem;letter-spacing:0;" title="<?= e($row['pengurus_peran']) ?>">
+                                    <i class="fa-solid fa-user-tie me-1"></i>Pengurus / Musyrif
+                                </span>
+                            <?php endif; ?>
                         </div>
                         <small class="text-muted">
                             <?= $row['jenis_kelamin'] === 'P' ? 'Putri (P)' : 'Putra (L)' ?>
                             &bull; <?= e($row['jenjang']) ?> (<?= e($row['tahun_angkatan']) ?>)
                             &bull; Hafalan: <strong><?= (float) $row['total_hafalan_juz'] ?> Juz</strong>
                         </small>
+                        <?php if (!empty($row['pengurus_id'])): ?>
+                            <div class="small fw-semibold mt-1" style="color:#14534c;font-size:0.75rem;">
+                                <i class="fa-solid fa-link me-1"></i>Sinkron Pengurus: <?= e($row['pengurus_peran']) ?>
+                            </div>
+                        <?php endif; ?>
                     </td>
                     <td>
                         <div class="fw-semibold text-uppercase small" style="color:#0f172a;"><?= e($nama_lembaga_default) ?></div>
@@ -550,7 +583,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                              data-foto="<?= e($foto_url) ?>"
                              data-nama="<?= e($row['nama_santri']) ?>"
                              data-status="<?= e($st_val) ?>"
-                             title="Klik untuk memperbesar atau mengganti pas foto">
+                             title="<?= $is_admin ? 'Klik untuk memperbesar atau mengganti pas foto' : 'Klik untuk memperbesar pas foto' ?>">
                     </td>
                     <td class="text-center text-nowrap">
                         <div class="d-inline-flex gap-2">
@@ -564,6 +597,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                                     title="Cetak Kartu / Biodata Santri">
                                 <i class="fa-solid fa-print"></i>
                             </button>
+                            <?php if ($is_admin): ?>
                             <button type="button" class="btn-circle-action btn-act-edit btn-edit-santri"
                                     data-santri='<?= e(json_encode($row)) ?>'
                                     title="Edit Data Santri">
@@ -576,6 +610,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                                     title="Hapus Data Santri">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
+                            <?php endif; ?>
                         </div>
                     </td>
                 </tr>
@@ -822,18 +857,19 @@ include __DIR__ . '/../../includes/sidebar.php';
                                             </div>
                                         </div>
                                         <div class="row mb-1 align-items-center">
-                                            <label class="col-sm-4 col-form-label small fw-semibold text-dark">Baca Al-Qur'an (Jilid)</label>
+                                            <label class="col-sm-4 col-form-label small fw-semibold text-dark">Tahap Bacaan / Tahsin</label>
                                             <div class="col-sm-8">
                                                 <select name="jilid_tahsin" id="wiz_jilid_tahsin" class="form-select">
-                                                    <option value="Iqra / Pra-Tahsin Dasar">Iqra / Pra-Tahsin Dasar</option>
-                                                    <option value="Qurthuba Jilid 1">Qurthuba Jilid 1</option>
-                                                    <option value="Qurthuba Jilid 2">Qurthuba Jilid 2</option>
-                                                    <option value="Qurthuba Jilid 3">Qurthuba Jilid 3</option>
-                                                    <option value="Qurthuba Jilid 4">Qurthuba Jilid 4</option>
-                                                    <option value="Qurthuba Jilid 5">Qurthuba Jilid 5</option>
-                                                    <option value="Qurthuba Jilid 6">Qurthuba Jilid 6</option>
+                                                    <option value="Iqra 1">Iqra 1</option>
+                                                    <option value="Iqra 2">Iqra 2</option>
+                                                    <option value="Iqra 3">Iqra 3</option>
+                                                    <option value="Iqra 4">Iqra 4</option>
+                                                    <option value="Iqra 5">Iqra 5</option>
+                                                    <option value="Iqra 6">Iqra 6</option>
+                                                    <option value="Pelancaran Baca Al-Qur'an">Pelancaran Baca Al-Qur'an</option>
+                                                    <option value="Talaqqi Al-Qur'an" selected>Talaqqi Al-Qur'an</option>
+                                                    <option value="Al-Qur'an / Tajwid">Al-Qur'an / Tajwid</option>
                                                     <option value="Al-Qur'an / Gharib">Al-Qur'an / Gharib</option>
-                                                    <option value="Al-Qur'an / Tajwid" selected>Al-Qur'an / Tajwid</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -1088,6 +1124,7 @@ include __DIR__ . '/../../includes/sidebar.php';
             <div class="modal-body p-3">
                 <img src="" id="zoomFotoImg" alt="Foto Santri" class="img-fluid rounded shadow-sm mb-2" style="max-height: 260px; object-fit: cover;">
                 <div class="mb-3"><span class="badge bg-success" id="zoomFotoStatus"></span></div>
+                <?php if ($is_admin): ?>
                 <form method="POST" action="santri.php" enctype="multipart/form-data" class="border-top pt-3 text-start">
                     <input type="hidden" name="aksi" value="ganti_foto">
                     <input type="hidden" name="id" id="zoomFotoId" value="0">
@@ -1097,6 +1134,7 @@ include __DIR__ . '/../../includes/sidebar.php';
                         <i class="fa-solid fa-camera me-1"></i> Simpan Foto Baru
                     </button>
                 </form>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -1274,22 +1312,25 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Buka Modal Tambah (+ New Data Santri)
-    document.getElementById('btnOpenNewSantri').addEventListener('click', function () {
-        formWizard.reset();
-        hasCustomPhoto = false;
-        document.getElementById('wiz_aksi').value = 'tambah';
-        document.getElementById('wiz_id').value   = '0';
-        document.getElementById('wiz_no_urut').value = 'Otomatis (#' + nextAutoId + ')';
-        document.getElementById('wizModalTitle').innerHTML = '<i class="fa-solid fa-circle-plus me-2"></i>New Data Santri';
-        document.getElementById('wiz_nama_ortu_fb').value = '';
-        document.getElementById('wiz_hp_ortu_fb').value   = '';
-        setStatusAnak('KANDUNG');
-        syncWaliFromSource('AYAH');
-        fotoPreview.src = defaultAvatarL;
-        goToStep(1);
-        modalWizard.show();
-    });
+    // Buka Modal Tambah (+ New Data Santri — Khusus Admin)
+    const btnOpenNewSantri = document.getElementById('btnOpenNewSantri');
+    if (btnOpenNewSantri) {
+        btnOpenNewSantri.addEventListener('click', function () {
+            formWizard.reset();
+            hasCustomPhoto = false;
+            document.getElementById('wiz_aksi').value = 'tambah';
+            document.getElementById('wiz_id').value   = '0';
+            document.getElementById('wiz_no_urut').value = 'Otomatis (#' + nextAutoId + ')';
+            document.getElementById('wizModalTitle').innerHTML = '<i class="fa-solid fa-circle-plus me-2"></i>New Data Santri';
+            document.getElementById('wiz_nama_ortu_fb').value = '';
+            document.getElementById('wiz_hp_ortu_fb').value   = '';
+            setStatusAnak('KANDUNG');
+            syncWaliFromSource('AYAH');
+            fotoPreview.src = defaultAvatarL;
+            goToStep(1);
+            modalWizard.show();
+        });
+    }
 
     // Buka Modal Edit Data Santri (5-Step terisi lengkap)
     document.querySelectorAll('.btn-edit-santri').forEach(function (btn) {
@@ -1390,7 +1431,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const modalZoom = new bootstrap.Modal(document.getElementById('modalZoomFoto'));
     document.querySelectorAll('.btn-zoom-foto').forEach(function (img) {
         img.addEventListener('click', function () {
-            document.getElementById('zoomFotoId').value = this.dataset.id || '0';
+            const zoomFotoIdEl = document.getElementById('zoomFotoId');
+            if (zoomFotoIdEl) zoomFotoIdEl.value = this.dataset.id || '0';
             document.getElementById('zoomFotoImg').src = this.dataset.foto;
             document.getElementById('zoomFotoNama').textContent = this.dataset.nama;
             document.getElementById('zoomFotoStatus').textContent = 'Status: ' + this.dataset.status;
@@ -1429,6 +1471,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <tr><th style="background:#f8fafc;">Orang Tua / Wali</th><td>${escHtml(d.nama_orang_tua || '-')} (${escHtml(d.no_hp_orang_tua || '-')})</td></tr>
                         <tr><th style="background:#f8fafc;">Alamat Rumah</th><td>${escHtml(d.alamat || '-')}, ${escHtml(d.kelurahan || '')} ${escHtml(d.kecamatan || '')} ${escHtml(d.kota_alamat || '')}</td></tr>
                         <tr><th style="background:#f8fafc;">Tgl Daftar &amp; Jalur</th><td>${escHtml(d.tanggal_masuk || '-')} &bull; ${escHtml(d.jalur_pendaftaran || 'Reguler')} (${escHtml(d.status_berkas || 'Lengkap')})</td></tr>
+                        ${d.pengurus_id ? `<tr><th style="background:#eef7f5;color:#0f3d38;">Pengabdian Pengurus</th><td><span class="badge text-bg-warning text-dark me-1">Pengurus / Musyrif (${escHtml(d.pengurus_status || 'Aktif')})</span> ${escHtml(d.pengurus_peran || '')}</td></tr>` : ''}
                     </table>
                 </div>
             </div>
